@@ -1,0 +1,4 @@
+cloudflared.exe
+_test.html
+*.log
+node_modules/

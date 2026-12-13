@@ -1,0 +1,13 @@
+{
+  "name": "boxfight-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Boxfight Arena – Browser-Spiel mit Mehrspieler-Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
