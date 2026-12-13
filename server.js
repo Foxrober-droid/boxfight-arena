@@ -56,13 +56,25 @@ if (process.env.DATABASE_URL) {
   if (Pool) {
     const url = process.env.DATABASE_URL, pool = new Pool({ connectionString: url, max: 3, idleTimeoutMillis: 20000, connectionTimeoutMillis: 15000, ...(/sslmode=/.test(url) ? {} : { ssl: true }) });
     pool.on('error', e => log('Datenbank-Fehler: ' + e.message));
-    const ready = pool.query('CREATE TABLE IF NOT EXISTS bfa_saves (code text PRIMARY KEY, data jsonb NOT NULL, created timestamptz NOT NULL DEFAULT now(), updated timestamptz NOT NULL DEFAULT now())')
-      .then(() => log('Datenbank bereit – Online-Speichern ist an.')).catch(e => { log('Datenbank nicht erreichbar: ' + e.message); throw e; });
-    ready.catch(() => { });
+    // Tabelle anlegen; schlägt das fehl (Datenbank wacht gerade auf, Netz-Aussetzer),
+    // wird es bei der nächsten Anfrage erneut versucht statt bis zum Neustart kaputt zu bleiben.
+    let readyP = null;
+    const ensure = () => readyP || (readyP = pool.query('CREATE TABLE IF NOT EXISTS bfa_saves (code text PRIMARY KEY, data jsonb NOT NULL, created timestamptz NOT NULL DEFAULT now(), updated timestamptz NOT NULL DEFAULT now())')
+      .then(() => log('Datenbank bereit – Online-Speichern ist an.'))
+      .catch(e => { readyP = null; log('Datenbank nicht erreichbar: ' + e.message); throw e; }));
+    ensure().catch(() => { });
+    // Kurze Verbindungsabbrüche bis zu zweimal wiederholen (alle Abfragen sind wiederholbar).
+    const transient = e => /ECONNRESET|ETIMEDOUT|EPIPE|ECONNREFUSED|EAI_AGAIN|terminat|Connection|timeout/i.test(String(e && (e.code || '') + ' ' + e.message));
+    const q = async (sql, args) => {
+      for (let i = 0; ; i++) {
+        try { await ensure(); return await pool.query(sql, args); }
+        catch (e) { if (i >= 2 || !transient(e)) throw e; await new Promise(r => setTimeout(r, 400 * (i + 1))); }
+      }
+    };
     store = {
-      async create(code, data) { await ready; const r = await pool.query('INSERT INTO bfa_saves (code, data) VALUES ($1, $2) ON CONFLICT DO NOTHING', [code, data]); return r.rowCount === 1; },
-      async get(code) { await ready; const r = await pool.query('SELECT data, updated FROM bfa_saves WHERE code = $1', [code]); return r.rows[0] ? { data: r.rows[0].data, updated: +new Date(r.rows[0].updated) } : null; },
-      async put(code, data) { await ready; const r = await pool.query('UPDATE bfa_saves SET data = $2, updated = now() WHERE code = $1', [code, data]); return r.rowCount === 1; }
+      async create(code, data) { const r = await q('INSERT INTO bfa_saves (code, data) VALUES ($1, $2) ON CONFLICT DO NOTHING', [code, data]); return r.rowCount === 1; },
+      async get(code) { const r = await q('SELECT data, updated FROM bfa_saves WHERE code = $1', [code]); return r.rows[0] ? { data: r.rows[0].data, updated: +new Date(r.rows[0].updated) } : null; },
+      async put(code, data) { const r = await q('UPDATE bfa_saves SET data = $2, updated = now() WHERE code = $1', [code, data]); return r.rowCount === 1; }
     };
   }
 } else if (process.env.BFA_MEMSAVE) {
