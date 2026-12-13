@@ -293,6 +293,14 @@ body:has(.hov.pg.on) #hstage,body:has(.hov.pg.on) #hcard,body:has(.hov.pg.on) #h
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#ff7a5c rgba(0,0,0,.3)}}
 .mcards button.wide{grid-column:1/-1;position:relative}.mcards em.new{position:absolute;right:10px;top:8px;font:12px 'Lilita One',sans-serif;font-style:normal;background:var(--sun);color:#3a2a08;padding:2px 8px;border-radius:8px}
 </style>
+<style>
+.cloud{background:linear-gradient(135deg,rgba(111,211,232,.16),rgba(0,0,0,.25));border:1px solid rgba(111,211,232,.35);border-radius:16px;padding:14px 16px;margin:0 0 18px;max-width:760px}
+.clh{display:flex;align-items:center;gap:12px;margin-bottom:8px}.clh b{font:22px 'Lilita One',sans-serif}.cls{font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;background:rgba(0,0,0,.35)}
+.cls.ok{color:#9ff0b0}.cls.wait{color:var(--sun)}.cls.bad{color:#ff9a8a}
+.clcode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}.clcode code{font:34px 'Lilita One',sans-serif;letter-spacing:3px;color:var(--sun);background:rgba(0,0,0,.35);padding:4px 16px;border-radius:12px}
+.cl2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.cl2 .tin{width:170px;text-transform:uppercase;letter-spacing:2px;font-weight:700}
+.clbtn{border:0;background:var(--teal);color:#06323a;font:16px 'Lilita One',sans-serif;padding:8px 16px;border-radius:10px;cursor:pointer;box-shadow:0 3px 0 #3a97a8}.clbtn:disabled{opacity:.5;cursor:default}
+</style>
 </head>
 <body>
 <div id="hud" hidden>
@@ -340,6 +348,7 @@ body:has(.hov.pg.on) #hstage,body:has(.hov.pg.on) #hcard,body:has(.hov.pg.on) #h
   <div id="hstage"><div id="today"></div><div id="ped"></div><canvas id="skprev" width="300" height="416"></canvas><div id="hskin">Freizeit</div><button class="ghost sm" data-ov="ovLocker">Skin wechseln</button><div id="gain"></div><div class="btns"><button class="big" id="play">Spielen</button><button class="ghost" id="newm" hidden>Neues Match</button></div></div>
   <div id="hroad" title="Trophäenpfad öffnen"><div class="rh"><b>Trophäenpfad</b><small id="rnext"></small></div><div class="rstrip" id="rstrip"></div></div>
   <div class="hov pg" id="ovSet"><div class="ovp"><button class="ovx">✕</button><h2>Einstellungen</h2>
+    <div class="cloud" id="cloud"><div class="clh"><b>☁️ Online-Spielstand</b><span class="cls" id="clst"></span></div><div id="clbody"></div></div>
     <div class="row"><span>Grafik</span><div class="seg" id="gfx"><button data-g="hoch">Hoch</button><button data-g="mittel">Schnell</button></div></div>
     <label class="row"><span>Maus-Empfindlichkeit</span><input type="range" id="sens" min="0.3" max="3" step="0.05" value="1"><output id="senso">1.00</output></label>
     <label class="row"><span>Sichtfeld</span><input type="range" id="fov" min="65" max="110" step="1" value="80"><output id="fovo">80</output></label>
@@ -1450,7 +1459,7 @@ function puff(p,size,c){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:s
   m.position.copy(p);m.scale.setScalar(size*.4);scene.add(m);fx.push({o:m,t:.6,T:.6,grow:size,up:.6})}
 const pops=[];
 function popup(text,pos,cls){const el=document.createElement('div');el.className='pop '+(cls||'');el.textContent=text;$('hud').appendChild(el);pops.push({el,pos:pos.clone().add(V((Math.random()-.5)*.4,.3,0)),t:.8})}
-let toastT=0;function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;toastT=1.8}
+let toastT=0;function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;toastT=Math.max(1.8,s.length/16)}
 const feedL=[];
 function feed(s){const d=document.createElement('div');d.textContent=s;$('feed').prepend(d);feedL.push({d,t:6});if(feedL.length>5)feedL.shift().d.remove()}
 function feedClear(){feedL.forEach(o=>o.d.remove());feedL.length=0}
@@ -1844,7 +1853,7 @@ for(const ev of['pointerup','pointercancel'])$('skprev').addEventListener(ev,()=
 function skCaps(){try{const L=skinLook(SKIN),cp=MDL&&MDL.caps?MDL.caps(L.vi,L.sex):null,KS=['jacket','pants','skin','hair','shoes'];let n=0;document.querySelectorAll('#skinbox .sw').forEach(el=>{const ok=!cp||cp.has(KS[+el.dataset.k]);el.parentNode.style.display=ok?'':'none';if(ok)n++});$('sknocol').hidden=n>0;$('skrand').hidden=!n}catch(e){}}
 function skPaint(){skCaps();document.querySelectorAll('#skinbox .seg.sk button').forEach(b=>b.classList.toggle('on',+b.dataset.v===SKIN.v));
   document.querySelectorAll('#skinbox .sw').forEach(el=>{const k=+el.dataset.k;el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.c===SKIN.c[k]));el.querySelector('input').value=hex6(SKIN.c[k])})}
-let thC=null,thTo=0;function skinSave(){{const cs=SKIN.c.join();if(thC!==null&&thC!==cs){for(const k in TH)delete TH[k];clearTimeout(thTo);const go=()=>{if(thBusy){thTo=setTimeout(go,300);return}genThumbs()};thTo=setTimeout(go,450)}thC=cs}try{localStorage.setItem('bfa_skin',skinStr(SKIN))}catch(e){}Object.assign(PLOOK,skinLook(SKIN));setLook(player,-1);skPrevBuild();skPaint();
+let thC=null,thTo=0;function skinSave(){setTimeout(cloudDirty,0);{const cs=SKIN.c.join();if(thC!==null&&thC!==cs){for(const k in TH)delete TH[k];clearTimeout(thTo);const go=()=>{if(thBusy){thTo=setTimeout(go,300);return}genThumbs()};thTo=setTimeout(go,450)}thC=cs}try{localStorage.setItem('bfa_skin',skinStr(SKIN))}catch(e){}Object.assign(PLOOK,skinLook(SKIN));setLook(player,-1);skPrevBuild();skPaint();
   if(net.on&&net.client)netSend({a:'sk',s:skinStr(SKIN)})}
 SKV.forEach((n,i)=>{if(i>=4&&i<8&&!(MDL&&MDL.women)||i>=8&&!(MDL&&MDL.men2))return;const b=document.createElement('button');b.textContent=n;b.dataset.v=i;(i<4?$('skvm'):i<8?$('skvf'):$('skvn')).appendChild(b)});
 if(!(MDL&&MDL.men2))$('sknrow').style.display='none';
@@ -1856,8 +1865,48 @@ document.querySelectorAll('#skinbox .sw').forEach(el=>{const k=+el.dataset.k;
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;SKIN.c[k]=+b.dataset.c;skinSave()};
   inp.oninput=()=>{SKIN.c[k]=parseInt(inp.value.slice(1),16);skPrevBuild()};inp.onchange=()=>{SKIN.c[k]=parseInt(inp.value.slice(1),16);skinSave()}});
 /* ---------- Profil: Level, Trophäen, Freischaltungen ---------- */
+/* ---------- Online-Spielstand mit Speichercode ---------- */
+const CS={code:'',on:false,ready:false,busy:false,T:0,last:0,err:'',msg:''};try{CS.code=localStorage.getItem('bfa_code')||''}catch(e){}
+const fmtCode=c=>c?c.slice(0,4)+'-'+c.slice(4):'';
+const canon=o=>Array.isArray(o)?'['+o.map(canon).join(',')+']':o&&typeof o==='object'?'{'+Object.keys(o).sort().map(k=>JSON.stringify(k)+':'+canon(o[k])).join(',')+'}':JSON.stringify(o);
+function cloudBlob(){return{prof:PROF,pg:PG,skin:skinStr(SKIN),ts:Date.now(),v:1}}
+const sameBlob=(a,b)=>canon({p:a.prof,g:a.pg,s:a.skin})===canon({p:b.prof,g:b.pg,s:b.skin});
+function cloudDirty(){if(!CS.ready)return;try{localStorage.setItem('bfa_dirty','1')}catch(e){}if(!CS.on)return;if(!CS.code){if(PROF.games>0)cloudCreate(true);return}clearTimeout(CS.T);CS.T=setTimeout(cloudPush,2500);paintCloud()}
+async function cloudReq(m,url,body,keep){const r=await fetch(url,{method:m,headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store',keepalive:!!keep});let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j.err||('Fehler '+r.status));e.status=r.status;throw e}return j}
+async function cloudPush(keep){if(!CS.on||!CS.code||CS.busy&&!keep)return;CS.busy=true;clearTimeout(CS.T);
+  try{await cloudReq('PUT','/api/save/'+CS.code,{data:cloudBlob()},keep);CS.last=Date.now();CS.err='';localStorage.setItem('bfa_dirty','0')}
+  catch(e){CS.err=e.status===404?'Code nicht mehr gültig':'Offline – wird später gespeichert';if(e.status===404){CS.code='';try{localStorage.removeItem('bfa_code')}catch(x){}}else{clearTimeout(CS.T);CS.T=setTimeout(cloudPush,20000)}}
+  CS.busy=false;paintCloud()}
+async function cloudCreate(auto){if(!CS.on||CS.code||CS.busy)return;CS.busy=true;paintCloud();
+  try{const j=await cloudReq('POST','/api/save',{data:cloudBlob()});CS.code=j.code;CS.last=Date.now();CS.err='';localStorage.setItem('bfa_code',j.code);localStorage.setItem('bfa_dirty','0');
+    toast(auto?'Dein Spielstand wird jetzt online gespeichert – den Code findest du in den Einstellungen':'Online-Speichern ist an!')}
+  catch(e){CS.err=e.message}CS.busy=false;paintCloud()}
+function cloudApply(d,code){try{localStorage.setItem('bfa_prof',JSON.stringify(d.prof));localStorage.setItem('bfa_pg',JSON.stringify(d.pg));if(d.skin)localStorage.setItem('bfa_skin',d.skin);if(code)localStorage.setItem('bfa_code',code);localStorage.setItem('bfa_dirty','0');sessionStorage.setItem('bfa_cl','1')}catch(e){}location.reload()}
+async function cloudLoad(){const raw=$('clin').value,code=raw.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==8){CS.err='Der Code hat 8 Zeichen, z. B. K7QX-M2PA';paintCloud();return}
+  CS.busy=true;paintCloud();try{const j=await cloudReq('GET','/api/save/'+code);CS.busy=false;
+    if(!confirm('Spielstand mit Level '+((j.data.prof||{}).lv||1)+' laden?\n\nDein jetziger Spielstand auf diesem Gerät wird dabei ersetzt.'+(CS.code&&CS.code!==code?'\nTipp: Notier dir vorher deinen alten Code '+fmtCode(CS.code)+', falls du ihn noch brauchst.':''))){paintCloud();return}
+    CS.code=code;cloudApply(j.data,code)}catch(e){CS.busy=false;CS.err=e.message;paintCloud()}}
+function paintCloud(){const el=$('clbody'),st=$('clst');if(!el)return;let c,t;
+  if(!CS.on){c='bad';t='nicht verfügbar'}else if(CS.busy){c='wait';t='speichert …'}else if(CS.err){c='bad';t=CS.err}else if(CS.code){c='ok';t=CS.last?'gespeichert '+new Date(CS.last).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'verbunden'}else{c='wait';t='aus'}
+  st.className='cls '+c;st.textContent=t;
+  if(!CS.on){el.innerHTML='<p class="note" style="margin:0">Online-Speichern gibt es auf der Online-Seite <b>boxfight-arena.onrender.com</b>. Hier wird nur in diesem Browser gespeichert.</p>';return}
+  const load='<div class="cl2"><span style="font-size:13px;font-weight:600">Anderer Code:</span><input class="tin" id="clin" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off"><button class="clbtn" id="clld">Spielstand laden</button></div>';
+  el.innerHTML=CS.code?'<div style="font-size:13px;opacity:.85">Dein Speichercode – damit holst du deinen Spielstand auf jedes Gerät. Behalte ihn für dich wie ein Passwort.</div><div class="clcode"><code>'+fmtCode(CS.code)+'</code><button class="clbtn" id="clcp">Kopieren</button><button class="ghost sm" id="clout">Auf diesem Gerät abmelden</button></div>'+load
+    :'<div style="font-size:13px;opacity:.85">Speichere deinen Fortschritt (Level, Münzen, Pass, Skins) online und spiele auf jedem Gerät weiter.</div><div class="cl2"><button class="clbtn" id="clnew"'+(CS.busy?' disabled':'')+'>Online-Speichern einschalten</button></div>'+load;
+  const b=id=>$(id);if(b('clnew'))b('clnew').onclick=()=>cloudCreate(false);if(b('clld'))b('clld').onclick=cloudLoad;
+  if(b('clcp'))b('clcp').onclick=()=>{const v=fmtCode(CS.code);(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Code kopiert: '+v)).catch(()=>prompt('Dein Speichercode:',v))};
+  if(b('clout'))b('clout').onclick=()=>{if(!confirm('Auf diesem Gerät abmelden?\n\nDein Spielstand bleibt online gespeichert. Ohne den Code '+fmtCode(CS.code)+' kommst du aber nicht mehr daran.'))return;CS.code='';try{localStorage.removeItem('bfa_code')}catch(e){}paintCloud()}}
+async function cloudInit(){let info=null;try{info=await (await fetch('/info',{cache:'no-store'})).json()}catch(e){}
+  CS.on=!!(info&&info.saves);const fromLoad=sessionStorage.getItem('bfa_cl')==='1';try{sessionStorage.removeItem('bfa_cl')}catch(e){}
+  if(CS.on&&CS.code){try{const j=await cloudReq('GET','/api/save/'+CS.code),loc=cloudBlob();
+      if(localStorage.getItem('bfa_dirty')==='1'||fromLoad){CS.ready=true;await cloudPush()}
+      else if(!sameBlob(j.data,loc)){cloudApply(j.data);return}
+      else CS.last=j.updated||0}
+    catch(e){if(e.status===404){CS.code='';try{localStorage.removeItem('bfa_code')}catch(x){}CS.err='Gespeicherter Code ungültig'}else CS.err='Offline – wird später gespeichert'}}
+  CS.ready=true;if(fromLoad)toast('Spielstand geladen ✓');if(CS.on&&!CS.code&&PROF.games>0&&!CS.err)cloudCreate(true);paintCloud()}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CS.on&&CS.code&&localStorage.getItem('bfa_dirty')==='1')cloudPush(true)});
 const PROF=(()=>{let p=null;try{p=JSON.parse(localStorage.getItem('bfa_prof'))}catch(e){}p=Object.assign({xp:0,lv:1,tr:0,best:0,games:0,wins:0,elims:0},p||{});if(p.trBR==null){p.trBR=p.tr||0;p.trBF=0;p.bestBR=p.tr||0;p.bestBF=0}p.tr=p.trBR+p.trBF;return p})();
-const saveProf=()=>{try{localStorage.setItem('bfa_prof',JSON.stringify(PROF))}catch(e){}};
+const saveProf=()=>{try{localStorage.setItem('bfa_prof',JSON.stringify(PROF))}catch(e){}cloudDirty()};
 const xpNeed=l=>100+(l-1)*50,FREE=[0,4,8],LVSKIN={2:1,3:5,4:9,6:2,8:6,10:12,12:13,15:15,20:17};
 const ROAD=[[0,'t','Neuling'],[15,'t','Sammler'],[30,'s',10],[50,'t','Bauprofi'],[80,'s',3],[110,'t','Scharfschütze'],[150,'s',7],[200,'t','Sturmläufer'],[250,'s',14],[320,'t','Box-König'],[400,'s',11],[500,'t','Taktiker'],[600,'s',16],[750,'t','Champion'],[900,'s',18],[1100,'t','Legende'],[1300,'t','Eiserne Wand'],[1600,'t','Unaufhaltbar'],[2000,'t','Arena-Meister']];
 const TRS='<svg class="tri" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm10 0v3a2 2 0 0 0 2-2V7z"/></svg>',RIB='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a6 6 0 0 1 3.5 10.9L17 22l-5-2.5L7 22l1.5-9.1A6 6 0 0 1 12 2zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>';
@@ -1894,7 +1943,7 @@ function dragStrip(el){let x0=0,s0=0,dn=false,mv=0;el.addEventListener('wheel',e
 function tabSync(){const o=[...document.querySelectorAll('.hov.on')].find(x=>!['ovUp','ovEnd','ovDay'].includes(x.id)),id=o?o.id:'play';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===id))}
 document.querySelectorAll('#tabs .tab').forEach(t=>t.onclick=e=>{e.stopPropagation();if(t.dataset.tab==='play'){document.querySelectorAll('.hov.on').forEach(o=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id))o.classList.remove('on')});tabSync()}else openOv(t.dataset.tab)});
 document.addEventListener('click',()=>setTimeout(tabSync,0));
-function openOv(id){document.querySelectorAll('.hov.on').forEach(o=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id))o.classList.remove('on')});$(id).classList.add('on');if(id==='ovQuest')paintQuests();if(id==='ovPass'){paintPass();genThumbs()}if(id==='ovShop')paintShop();if(id==='ovLocker'){paintCos();skPaint()}setTimeout(tabSync,0);if(id==='ovRoad')paintRoad($('road'));if(id==='ovLocker')paintLocker();if(id==='ovRoad'||id==='ovLocker')genThumbs()}
+function openOv(id){document.querySelectorAll('.hov.on').forEach(o=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id))o.classList.remove('on')});$(id).classList.add('on');if(id==='ovQuest')paintQuests();if(id==='ovPass'){paintPass();genThumbs()}if(id==='ovShop')paintShop();if(id==='ovLocker'){paintCos();skPaint()}if(id==='ovSet')paintCloud();setTimeout(tabSync,0);if(id==='ovRoad')paintRoad($('road'));if(id==='ovLocker')paintLocker();if(id==='ovRoad'||id==='ovLocker')genThumbs()}
 document.querySelectorAll('[data-ov]').forEach(b=>b.onclick=e=>{e.stopPropagation();openOv(b.dataset.ov)});
 $('hroad').onclick=()=>openOv('ovRoad');
 document.querySelectorAll('.hov').forEach(o=>{o.addEventListener('click',e=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id)&&(e.target===o||e.target.classList.contains('ovx')))o.classList.remove('on')})});
@@ -1911,7 +1960,7 @@ const UPQ=[];function nextUp(){if(endOpen)return;const q=UPQ.shift(),box=$('upbo
 let MS={build:0,chest:0,dmg:0,rev:0};function msReset(){MS={build:0,chest:0,dmg:0,rev:0}}
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),weekKey=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5/7+ (4/7));
 const PG=(()=>{let p=null;try{p=JSON.parse(localStorage.getItem('bfa_pg'))}catch(e){}return Object.assign({coins:0,pxp:0,pcl:[],own:[],eqT:'',eqG:'',eqN:'',day:'',wk:-1,dq:[],wq:[],rer:1,streak:0,cal:0,calCl:true,fw:'',ws:0,shopSeen:''},p||{})})();
-const savePG=()=>{try{localStorage.setItem('bfa_pg',JSON.stringify(PG))}catch(e){}};
+const savePG=()=>{try{localStorage.setItem('bfa_pg',JSON.stringify(PG))}catch(e){}cloudDirty()};
 const rngS=seed=>{let a=0;for(const ch of String(seed))a=(a*31+ch.charCodeAt(0))|0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}};
 const QD={elim:{t:n=>'Eliminiere '+n+' Gegner',v:[5,8,12],k:o=>o.elims||0,ic:'🎯'},game:{t:n=>'Spiele '+n+' Matches',v:[2,3,4],k:()=>1,ic:'🎮'},
   win:{t:n=>n>1?'Gewinne '+n+' Matches':'Gewinne ein Match',v:[1,1,2],k:o=>o.won?1:0,ic:'🏆'},top5:{t:n=>'Erreiche '+n+'× die Top 5 im Battle Royale',v:[1,2,3],k:o=>o.br&&o.place<=5?1:0,ic:'🪂'},
@@ -2029,7 +2078,7 @@ function award(o){const rk=isRanked(),bf=!o.br;let tr,xp;
 if(!skinOpen(SKIN.v)||!skAvail(SKIN.v)){SKIN.v=0;try{localStorage.setItem('bfa_skin',skinStr(SKIN))}catch(e){}Object.assign(PLOOK,skinLook(SKIN));setLook(player,-1);skPrevBuild()}
 $('skrand').onclick=()=>{const ok=SKV.map((_,i)=>i).filter(i=>skAvail(i)&&skinOpen(i));SKIN.v=ok[Math.floor(Math.random()*ok.length)];SKIN.c=SKP.map(p=>p[Math.floor(Math.random()*p.length)]);skinSave()};
 $('mpname').addEventListener('input',()=>{$('pname').textContent=pnm()});
-paintProf();paintProg();setTimeout(showDaily,1600);{const ht=()=>document.documentElement.style.setProperty('--ht',($('htop').getBoundingClientRect().bottom+8)+'px');ht();addEventListener('resize',ht);if(window.ResizeObserver)new ResizeObserver(ht).observe($('htop'))}setInterval(()=>{const k=dayKey();if(PG.day!==k){pgDay();paintProg()}},60000);if(MDL)setTimeout(genThumbs,1500);
+paintProf();paintProg();setTimeout(showDaily,1600);paintCloud();cloudInit();{const ht=()=>document.documentElement.style.setProperty('--ht',($('htop').getBoundingClientRect().bottom+8)+'px');ht();addEventListener('resize',ht);if(window.ResizeObserver)new ResizeObserver(ht).observe($('htop'))}setInterval(()=>{const k=dayKey();if(PG.day!==k){pgDay();paintProg()}},60000);if(MDL)setTimeout(genThumbs,1500);
 if(!MDL)$('skinbox').hidden=true;else{skPrevBuild();skPaint()}
 $('rel').checked=opts.rel;$('rel').onchange=e=>{opts.rel=e.target.checked;try{localStorage.setItem('bfa_rel',opts.rel?'1':'0')}catch(x){}};
 function renderKeys(){$('keys').innerHTML=ACTIONS.map(a=>`<div><span>${a[1]}</span><button data-a="${a[0]}" class="${rebinding===a[0]?'wait':''}">${rebinding===a[0]?'Taste…':kl(binds[a[0]])}</button></div>`).join('')}
