@@ -301,6 +301,70 @@ body:has(.hov.pg.on) #hstage,body:has(.hov.pg.on) #hcard,body:has(.hov.pg.on) #h
 .cl2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.cl2 .tin{width:170px;text-transform:uppercase;letter-spacing:2px;font-weight:700}
 .clbtn{border:0;background:var(--teal);color:#06323a;font:16px 'Lilita One',sans-serif;padding:8px 16px;border-radius:10px;cursor:pointer;box-shadow:0 3px 0 #3a97a8}.clbtn:disabled{opacity:.5;cursor:default}
 </style>
+<style>
+/* === Hauptmenü: Lobby-Aufbau === */
+#menu{display:block;padding:0;overflow:hidden;background:linear-gradient(180deg,rgba(6,38,44,.8) 0,rgba(6,38,44,0) 150px),linear-gradient(0deg,rgba(6,38,44,.7) 0,rgba(6,38,44,0) 220px)}
+#htop{position:absolute;left:0;right:0;top:0;z-index:6;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:14px 22px}
+#hid{display:flex;align-items:center;gap:10px;min-width:0}#lvb{flex:none}.xpw{min-width:170px}#hres .trb{padding:7px 11px;flex:none}#hres .trb b{font-size:20px}#hres .tri{width:18px;height:18px}
+#tabs{margin:0}#hres{justify-self:end}
+#hstage{position:absolute;left:50%;transform:translateX(-50%);top:var(--ht,90px);bottom:16px;width:min(760px,56vw);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;pointer-events:none}
+#hstage>*{pointer-events:auto}
+#hstage #skprev{height:min(calc(100vh - var(--ht,90px) - 120px),660px)}
+#ped{width:min(340px,26vw);height:54px;margin-top:-48px}
+#hskin{order:2;border:0;background:rgba(0,0,0,.4);color:#fff;font:22px 'Lilita One',sans-serif;padding:6px 18px;border-radius:14px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);margin:4px 0 0}
+#hskin:after{content:" ✎";font-size:15px;opacity:.7}#hskin:hover{background:rgba(255,93,74,.85)}
+#res{order:-1;text-align:center;margin:0 0 6px;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#hplay{position:absolute;right:24px;bottom:22px;width:min(330px,34vw);display:flex;flex-direction:column;gap:10px;z-index:2}
+#mbtn{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid rgba(255,255,255,.18);background:linear-gradient(135deg,rgba(13,70,80,.94),rgba(6,38,44,.94));color:#fff;border-radius:16px;padding:10px 14px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .1s,border-color .1s}
+#mbtn:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.45)}
+#mbtn i{font-style:normal;font-size:34px;width:44px;text-align:center}
+#mbtn .mbt{flex:1;display:flex;flex-direction:column;line-height:1.12;min-width:0}
+#mbtn small{font-size:11px;font-weight:800;opacity:.65;text-transform:uppercase;letter-spacing:.6px}
+#mbtn b{font:23px 'Lilita One',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mbtn em{font-style:normal;font-size:13px;font-weight:700;color:var(--sun)}#mbtn .mbx{font:32px 'Lilita One',sans-serif;opacity:.6}
+#hplay .btns{margin:0;flex-direction:column;gap:8px}
+#hplay .big{width:100%;font-size:42px;padding:12px 0 14px;background:linear-gradient(#ffd23f,#ffb01f);color:#3a2a08;box-shadow:0 6px 0 #c2830f;border-radius:16px}
+#hplay .big:active{box-shadow:0 2px 0 #c2830f}#hplay .big:disabled{box-shadow:0 6px 0 #c2830f}
+#hplay .ghost{width:100%;background:rgba(0,0,0,.4)}
+#fwb{align-self:flex-end;font-style:normal;font-size:12px;font-weight:800;background:var(--sun);color:#3a2a08;padding:3px 10px;border-radius:9px;margin-bottom:-4px}
+#hroad{position:absolute;left:24px;bottom:22px;width:min(300px,26vw);padding:10px 14px 11px;border-radius:16px;background:linear-gradient(135deg,rgba(13,70,80,.94),rgba(6,38,44,.94));border:2px solid rgba(255,255,255,.18);box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .1s,border-color .1s}
+#hroad:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.45)}
+#hroad .rstrip{display:none}#hroad .rh{flex-direction:column;gap:2px;align-items:flex-start}#hroad .rh b{font-size:20px}#rnext{font-size:12px;line-height:1.3}
+body:has(.hov.pg.on) #hplay{visibility:hidden}
+/* === Spielmodus-Fenster === */
+.hov.md{background:rgba(3,22,26,.5);backdrop-filter:blur(2px);z-index:7}
+.hov.md .ovp{width:min(780px,100%);background:linear-gradient(rgba(13,70,80,.96),rgba(8,46,53,.96));padding:20px 22px;animation:pop .3s}
+.hov.md h2{font-size:34px;margin-bottom:12px}
+.hov.md .mcards button{padding:14px 12px;border-radius:16px}.hov.md .mcards b{font-size:21px}
+.hov.md #sub{margin:12px 0 4px;font-size:14px;opacity:.85;max-width:none}
+.hov.md .row>span{width:110px}.hov.md #dinfo{margin:0;font-size:13px}
+.hov.md .upb{margin-top:14px;justify-content:flex-end}
+.hov.md .big{background:linear-gradient(#ffd23f,#ffb01f);color:#3a2a08;box-shadow:0 5px 0 #c2830f}
+/* === Seiten: Stadt im Hintergrund, alles im Spind-Stil === */
+.hov.pg{background:linear-gradient(180deg,rgba(5,32,38,.74),rgba(5,32,38,.56));backdrop-filter:blur(3px)}
+.hov.pg .ovp>h2{text-shadow:0 3px 0 rgba(0,0,0,.35)}
+#cosbar,#ovLocker .skwrap,#phead,#cal,.cloud,#ovMp .mp,.hov.pg details,.hov.pg .rstrip.tall,#rstats{background:rgba(4,26,32,.74);border:1px solid rgba(255,255,255,.12);border-radius:16px}
+.hov.pg .rstrip.tall{padding:0 6px}#rstats{padding:10px 14px}
+.skc,.si,.q,.cd{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(4,26,32,.82));border:2px solid rgba(255,255,255,.14);border-radius:16px;transition:transform .1s,border-color .1s}
+.skc:hover,.si:hover,.q:hover{border-color:rgba(255,255,255,.45);transform:translateY(-3px)}
+#shop{grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px}.si{padding:12px 10px 14px}.si .pv{height:150px}.si.feat .pv{height:320px}
+.qlist{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.q{padding:14px}
+#cal{padding:12px}.qhead{margin:18px 0 8px}
+#pstrip{height:310px}#pstrip .rline{left:85px;top:276px;height:10px}
+#pstrip .pt{width:156px;margin-left:7px;top:10px;padding:10px 8px 12px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(4,26,32,.82));border:2px solid rgba(255,255,255,.14)}
+#pstrip .pt.got:not(.cl){border-color:var(--sun)}#pstrip .ri{width:120px;height:150px;border-radius:12px}#pstrip .ri svg{width:58px;height:58px}#pstrip .ri .nsw,#pstrip .ri .csw{font-size:34px}#pstrip .ri .gsw{width:90px;height:58px}
+#pstrip .pt b{font:15px 'Lilita One',sans-serif;margin-top:8px;min-height:36px;display:flex;align-items:center;justify-content:center}#pstrip .pt small{font-size:12px}
+#ovSet .ovp>.row{background:rgba(4,26,32,.62);border-radius:12px;padding:8px 12px;margin:6px 0;max-width:760px}
+@media(max-width:900px){
+ #htop{grid-template-columns:minmax(0,1fr) auto;padding:10px 12px;gap:8px}
+ #tabs{grid-column:1/-1;grid-row:2;overflow-x:auto;justify-self:stretch;flex-wrap:nowrap}.tab{white-space:nowrap;padding:8px 12px;font-size:15px;flex:none}#tabs{scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+ #hres .trb .tl{display:none}#hres .trb{padding:6px 8px}.xpw{min-width:100px}
+ #hstage{display:flex;width:100%;bottom:200px}#hstage #skprev{height:min(calc(100vh - var(--ht,120px) - 260px),520px)}
+ #hplay{left:12px;right:12px;bottom:12px;width:auto}#hplay .big{font-size:34px}
+ #hroad{display:none}
+}
+@media(max-width:520px){#ptitle{display:none}.xpw{min-width:0}#hid,#hlv{overflow:hidden;min-width:0}#hlv{padding-right:8px}#pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hres{gap:4px}#hres .trb{padding:4px 6px}#hres .coin{padding:4px 8px}}
+</style>
 </head>
 <body>
 <div id="hud" hidden>
@@ -328,25 +392,21 @@ body:has(.hov.pg.on) #hstage,body:has(.hov.pg.on) #hcard,body:has(.hov.pg.on) #h
 </div>
 <div id="menu">
   <div id="htop">
-    <div id="hlv"><div id="lvb" class="bronze"><small>LV</small><b id="lvn">1</b></div><div class="xpw"><div class="pn"><b id="pname">Spieler</b><span id="ptitle">Neuling</span></div><div class="xpbar"><i id="xpf"></i></div><small id="xpt">0 / 100 EP</small></div></div>
-    <button class="trb" data-ov="ovRoad" title="Battle-Royale-Trophäen – Klick öffnet den Trophäenpfad"><span class="tl">BR<small id="lgbr">Bronze</small></span><svg class="tri" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm10 0v3a2 2 0 0 0 2-2V7z"/></svg><b id="trnbr">0</b></button><button class="trb" data-ov="ovRoad" title="Boxfight-Trophäen – Klick öffnet den Trophäenpfad"><span class="tl">Box<small id="lgbf">Bronze</small></span><svg class="tri" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm10 0v3a2 2 0 0 0 2-2V7z"/></svg><b id="trnbf">0</b></button>
+    <div id="hid"><div id="hlv"><div id="lvb" class="bronze"><small>LV</small><b id="lvn">1</b></div><div class="xpw"><div class="pn"><b id="pname">Spieler</b><span id="ptitle">Neuling</span></div><div class="xpbar"><i id="xpf"></i></div><small id="xpt">0 / 100 EP</small></div></div>
+    </div>
     <nav id="tabs"><button class="tab on" data-tab="play">Spielen</button><button class="tab" data-tab="ovQuest">Aufgaben<i class="dot" id="qdot"></i></button><button class="tab" data-tab="ovPass">Saison-Pass<i class="dot" id="pdot"></i></button><button class="tab" data-tab="ovShop">Shop<i class="dot" id="sdot"></i></button><button class="tab" data-tab="ovLocker">Spind</button><button class="tab" data-tab="ovMp">Freunde</button></nav>
-    <div id="hres"><span class="coin" id="coinv" title="Münzen – verdienst du in Matches, mit Aufgaben, im Pass und mit dem Login-Bonus">0</span><button class="nav ico" data-ov="ovSet" title="Einstellungen">⚙</button></div>
+    <div id="hres"><button class="trb" data-ov="ovRoad" title="Battle-Royale-Trophäen – Klick öffnet den Trophäenpfad"><span class="tl">BR<small id="lgbr">Bronze</small></span><svg class="tri" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm10 0v3a2 2 0 0 0 2-2V7z"/></svg><b id="trnbr">0</b></button><button class="trb" data-ov="ovRoad" title="Boxfight-Trophäen – Klick öffnet den Trophäenpfad"><span class="tl">Box<small id="lgbf">Bronze</small></span><svg class="tri" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm10 0v3a2 2 0 0 0 2-2V7z"/></svg><b id="trnbf">0</b></button><span class="coin" id="coinv" title="Münzen – verdienst du in Matches, mit Aufgaben, im Pass und mit dem Login-Bonus">0</span><button class="nav ico" data-ov="ovSet" title="Einstellungen">⚙</button></div>
   </div>
-  <div class="card" id="hcard">
-    <h1>Boxfight <em>Arena</em></h1>
-    <p class="sub" id="sub"></p>
-    <div id="res"></div>
+  <div id="hstage"><div id="res"></div><div id="ped"></div><canvas id="skprev" width="300" height="416" title="Ziehen zum Drehen"></canvas><button id="hskin" data-ov="ovLocker" title="Skin wechseln">Freizeit</button><div id="gain"></div><div id="today" hidden></div></div>
+  <div id="hplay"><i id="fwb" hidden>1. Sieg heute: doppelte EP</i><button id="mbtn" data-ov="ovMode" title="Spielmodus wählen"><i id="mbi">🪂</i><span class="mbt"><small>Spielmodus</small><b id="mbn">Battle Royale</b><em id="mbs">Ranked</em></span><span class="mbx">›</span></button><div class="btns"><button class="big" id="play">Spielen</button><button class="ghost" id="newm" hidden>Neues Match</button></div></div>
+  <div id="hroad" title="Trophäenpfad öffnen"><div class="rh"><b>🏆 Trophäenpfad</b><small id="rnext"></small></div><div class="rstrip" id="rstrip"></div></div>
+  <div class="hov md" id="ovMode"><div class="ovp"><button class="ovx">✕</button><h2>Spielmodus</h2>
     <div class="row blk" id="rowmode"><div class="mcards" id="gmode"><button data-m="br"><i>🪂</i><b>Battle Royale</b><small>Solo · 20 Spieler</small></button><button data-m="duo"><i>👥</i><b>BR Duo</b><small>10 Zweierteams</small></button><button data-m="1v1"><i>🥊</i><b>Boxfight 1v1</b><small>Bis 5 Runden</small></button><button data-m="2v2"><i>⚔️</i><b>Boxfight 2v2</b><small>Team gegen Team</small></button><button data-m="zw" class="wide"><i>🌀</i><b>Zonenkrieg</b><small>12 Spieler · wandernde Zone · volle Ausrüstung</small><em class="new">NEU</em></button></div></div>
+    <p class="sub" id="sub"></p>
     <div class="row" id="rowq"><span>Spielart</span><div class="seg" id="qmode"><button data-q="r">Ranked</button><button data-q="t">Testspiel</button></div></div>
     <div class="row" id="rowdiff"><span>Bot-Stufe</span><div class="seg" id="diff"><button data-d="leicht">Leicht</button><button data-d="mittel">Mittel</button><button data-d="schwer">Schwer</button><button data-d="profi">Profi</button><button data-d="legende">Legende</button></div></div>
     <p id="dinfo"></p>
-    
-    
-    
-  </div>
-  <div id="hstage"><div id="today"></div><div id="ped"></div><canvas id="skprev" width="300" height="416"></canvas><div id="hskin">Freizeit</div><button class="ghost sm" data-ov="ovLocker">Skin wechseln</button><div id="gain"></div><div class="btns"><button class="big" id="play">Spielen</button><button class="ghost" id="newm" hidden>Neues Match</button></div></div>
-  <div id="hroad" title="Trophäenpfad öffnen"><div class="rh"><b>Trophäenpfad</b><small id="rnext"></small></div><div class="rstrip" id="rstrip"></div></div>
+    <div class="upb"><button class="big" id="mok">Auswählen</button></div></div></div>
   <div class="hov pg" id="ovSet"><div class="ovp"><button class="ovx">✕</button><h2>Einstellungen</h2>
     <div class="cloud" id="cloud"><div class="clh"><b>☁️ Online-Spielstand</b><span class="cls" id="clst"></span></div><div id="clbody"></div></div>
     <div class="row"><span>Grafik</span><div class="seg" id="gfx"><button data-g="hoch">Hoch</button><button data-g="mittel">Schnell</button></div></div>
@@ -391,16 +451,14 @@ body:has(.hov.pg.on) #hstage,body:has(.hov.pg.on) #hcard,body:has(.hov.pg.on) #h
   <div class="hov pg" id="ovQuest"><div class="ovp wide"><button class="ovx">✕</button><h2>Aufgaben</h2>
       <div id="cal"></div>
       <div class="qhead"><b>Tagesaufgaben</b><small id="qtime"></small><button class="ghost sm" id="qrer">↻ Eine Aufgabe tauschen</button></div><div id="qday" class="qlist"></div>
-      <div class="qhead"><b>Wochenaufgaben</b><small id="wtime"></small></div><div id="qweek" class="qlist"></div>
-      <p class="note">Aufgaben zählen in jedem Match, auch mit Freunden. Fertige Aufgaben musst du hier abholen.</p></div></div>
-  <div class="hov pg" id="ovPass"><div class="ovp wide"><button class="ovx">✕</button><h2>Saison-Pass <small class="pss">Saison 1 · 40 Stufen · komplett kostenlos</small></h2>
-      <div id="phead"></div><div class="rstrip tall" id="pstrip"></div><div class="upb" style="justify-content:flex-start;margin-top:6px"><button class="big" id="pall">Alle abholen</button><small id="pinfo" style="opacity:.8"></small></div>
-      <p class="note">Jeder Erfahrungspunkt (EP) aus Matches und Aufgaben füllt auch den Pass. Belohnungen: Münzen, Titel, Gleiterfarben, Namensfarben und Skins.</p></div></div>
+      <div class="qhead"><b>Wochenaufgaben</b><small id="wtime"></small></div><div id="qweek" class="qlist"></div></div></div>
+  <div class="hov pg" id="ovPass"><div class="ovp wide"><button class="ovx">✕</button><h2>Saison-Pass <small class="pss">Saison 1 · 40 Stufen</small></h2>
+      <div id="phead"></div><div class="rstrip tall" id="pstrip"></div><div class="upb" style="justify-content:flex-start;margin-top:6px"><button class="big" id="pall">Alle abholen</button><small id="pinfo" style="opacity:.8"></small></div></div></div>
   <div class="hov pg" id="ovShop"><div class="ovp wide"><button class="ovx">✕</button><h2>Shop <small class="pss" id="shtime"></small></h2>
-      <div id="shop"></div><p class="note">Bezahlt wird nur mit Münzen aus dem Spiel. Jeden Tag gibt es neue Angebote.</p></div></div>
+      <div id="shop"></div></div></div>
   <div class="hov" id="ovDay"><div class="ovp up" id="daybox"></div></div>
   <div class="hov" id="ovEnd"><div class="ovp end" id="endbox"></div></div>
-  <div class="hov pg" id="ovRoad"><div class="ovp wide"><button class="ovx">✕</button><h2>Trophäenpfad</h2><p class="note">Trophäen gibt es nur in <b>Ranked</b>: für gute Platzierungen, Siege und Eliminierungen. Battle Royale (Solo und Duo) und Boxfight haben getrennte Trophäen, der Pfad zählt beide zusammen. Einmal erreichte Belohnungen bleiben freigeschaltet.</p><div class="rstrip tall" id="road"></div><div id="rstats"></div></div></div>
+  <div class="hov pg" id="ovRoad"><div class="ovp wide"><button class="ovx">✕</button><h2>Trophäenpfad</h2><p class="note">Trophäen gibt es in <b>Ranked</b>. Der Pfad zählt Battle Royale und Boxfight zusammen.</p><div class="rstrip tall" id="road"></div><div id="rstats"></div></div></div>
   <div class="hov" id="ovUp"><div class="ovp up" id="upbox"></div></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1804,6 +1862,7 @@ const SUB={br:'Battle Royale: Du und 19 Bots springt ab, plündert Häuser, Truh
   '2v2':'Duo-Boxfight: Du und ein Partner gegen ein Zweierteam. Eine Runde gewinnt das Team, das zuletzt noch steht – wer zuerst 5 Runden holt, gewinnt. Freie Plätze füllen Bots.',
   '1v1':'Bauen, editieren, schießen: 1 gegen 1 gegen einen Bot. Wer zuerst 5 Runden holt, gewinnt. Nach jedem Spawn bist du 1 Sekunde geschützt.'};
 const mk_=()=>zw?'zw':duo?(gm==='br'?'duo':'2v2'):gm;
+function paintMbtn(){try{const b=$('gmode').querySelector('[data-m="'+mk_()+'"]');if(b){$('mbi').textContent=b.querySelector('i').textContent;$('mbn').textContent=b.querySelector('b').textContent}const d=$('diff').querySelector('.on');$('mbs').textContent=net.client?'Der Host wählt':isRanked()?'Ranked':'Testspiel'+(d?' · '+d.textContent:'')}catch(e){}}
 const paintMode=()=>{const mk=mk_();[...$('gmode').children].forEach(b=>b.classList.toggle('on',b.dataset.m===mk));$('sub').textContent=SUB0[mk]+(net.on&&mk==='2v2'?' Mit Freunden: Der erste Freund spielt mit dir im Team, ein zweiter und dritter Freund bilden das Gegnerteam.':'')+(net.on&&mk==='duo'?' Mit Freunden: Der Host spielt mit dem ersten Freund im Team, weitere Freunde bilden die nächsten Teams.':'');try{paintDiff()}catch(e){}};
 $('gmode').onclick=e=>{const b=e.target.closest('button'),mk=b&&b.dataset.m;if(!b||mk===mk_()||net.client)return;if(inGame&&net.host){const v={e:'fin',abort:1};netEmit(v);netFinishLocal(v)}zw=mk==='zw';duo=mk==='duo'||mk==='2v2';gm=mk==='1v1'||mk==='2v2'?'1v1':'br';try{localStorage.setItem('bfa_mode',mk)}catch(x){}
   if(inGame){inGame=false;$('play').textContent='Spielen';$('newm').hidden=true}$('res').textContent='';paintMode();paintDiff();if(net.host){netLobby();mpUI()}};
@@ -1812,7 +1871,7 @@ $('diff').onclick=e=>{const b=e.target.closest('button');if(!b)return;diff=b.dat
 const paintDiff=()=>{[...$('diff').children].forEach(b=>b.classList.toggle('on',b.dataset.d===diff));[...$('qmode').children].forEach(b=>b.classList.toggle('on',(b.dataset.q==='r')===ranked));
   $('rowq').hidden=net.client||zw;const rk=isRanked();$('rowdiff').hidden=rk;
   if(rk){const bf=gm==='1v1',lv=rankLv();let t=0;try{t=bf?PROF.trBF:PROF.trBR}catch(e){}$('dinfo').innerHTML='<b>Ranked</b>: Die Bots werden mit deinen '+(bf?'Boxfight':'Battle-Royale')+'-Trophäen immer stärker. Du hast '+t+' ('+league(t)+'), Gegner-Stufe jetzt: <b>'+TNAME[TIERS[Math.round(lv)]]+(lv%1>.25&&lv%1<.75?'+':'')+'</b>'+(bf?'':' (jeder Bot etwas anders)')+'. Siege bringen Trophäen, schlechte Platzierungen kosten welche.'+(net.host?' Mit Freunden zählt der Durchschnitt eurer Trophäen, und jeder bekommt seine eigenen.':'')}
-  else $('dinfo').textContent=(net.on?'':'Testspiel: alles frei einstellbar, keine Trophäen, halbe EP. ')+DIFF[diff].info+(gm==='br'?' Im Battle Royale ist jeder Bot unterschiedlich stark, rund um diese Stufe.':'')};paintDiff();
+  else $('dinfo').textContent=(net.on?'':'Testspiel: alles frei einstellbar, keine Trophäen, halbe EP. ')+DIFF[diff].info+(gm==='br'?' Im Battle Royale ist jeder Bot unterschiedlich stark, rund um diese Stufe.':'');paintMbtn()};paintDiff();
 $('qmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;ranked=b.dataset.q==='r';try{localStorage.setItem('bfa_q',ranked?'rank':'test')}catch(x){}paintDiff();if(net.host){netLobby();mpUI()}};
 $('gfx').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.g===gfx)return;try{localStorage.setItem('bfa_gfx',b.dataset.g)}catch(x){}location.reload()};
 [...$('gfx').children].forEach(b=>b.classList.toggle('on',b.dataset.g===gfx));
@@ -1844,7 +1903,7 @@ function partySync(){if(!skS||!MDL)return;const L=partyList().slice(0,3),sig=JSO
   const X=[1.05,-1.05,2.1];L.forEach((q,i)=>{const sl=q.s&&skinParse(q.s),lk=sl?skinLook(sl):LOOKS[(i*3+2)%LOOKS.length],m=MDL.man(lk.vi,lk,lk.sex),g=new THREE.Group();g.add(m.holder);g.position.set(X[i],0,-.35);g.rotation.y=Math.PI-X[i]*.18;
     const tg=nameTag(String(q.n||'Freund').slice(0,14));tg.position.set(0,2.08,0);g.add(tg);skS.add(g);skParty.push({g,m})});
   if(skM&&!skM.tag&&net.on){skM.tag=nameTag('Du');skM.tag.position.set(0,2.08,0);skM.g.add(skM.tag)}if(skM&&skM.tag)skM.tag.visible=net.on&&L.length>0;
-  const n=L.length,cv=$('skprev'),W_=n?(n>=3?640:560):300;cv.style.aspectRatio=W_+'/416';skR.setSize(W_,416,false);skC.aspect=W_/416;skC.fov=n?34:30;skC.position.set(n>=3?.5:0,1.05,n?5.6:4.4);skC.lookAt(n>=3?.5:0,.9,0);skC.updateProjectionMatrix()}
+  const n=L.length,cv=$('skprev'),W_=n?(n>=3?640:560):300;cv.style.aspectRatio=W_+'/416';skR.setSize(W_*2,832,false);skC.aspect=W_/416;skC.fov=n?34:30;skC.position.set(n>=3?.5:0,1.05,n?5.6:4.4);skC.lookAt(n>=3?.5:0,.9,0);skC.updateProjectionMatrix()}
 function skLoop(t){requestAnimationFrame(skLoop);if($('menu').hidden||!skM)return;const dt=Math.min(.05,Math.max(0,(t-skT)/1000));skT=t;skM.m.mixer.update(dt);partySync();for(const q of skParty)q.m.mixer.update(dt);if(!skDrag.on)skDrag.r*=Math.max(0,1-dt*1.5);skM.g.rotation.y=Math.PI+skDrag.r+Math.sin(t/1600)*.22;skR.render(skS,skC)}
 const skDrag={on:false,r:0,x:0};
 $('skprev').addEventListener('pointerdown',e=>{skDrag.on=true;skDrag.x=e.clientX;$('skprev').setPointerCapture(e.pointerId)});
@@ -1923,7 +1982,7 @@ function genThumbs(){if(thBusy||!MDL)return;if(!skR)skPrevBuild();if(!skR)return
   const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x334455,1.15));const dl=new THREE.DirectionalLight(0xffffff,1.35);dl.position.set(2,3,3);sc.add(dl);
   const cam=new THREE.PerspectiveCamera(30,300/416,.1,20);cam.position.set(0,1.05,4.4);cam.lookAt(0,.9,0);const cv=document.createElement('canvas');cv.width=216;cv.height=300;const cx=cv.getContext('2d');
   const step=()=>{const v=todo.shift();if(v==null){thBusy=false;return}try{const L=skinLook({v,c:SKIN.c}),m=MDL.man(L.vi,L,L.sex),g=new THREE.Group();g.add(m.holder);g.rotation.y=Math.PI-.4;m.mixer.update(.5);sc.add(g);
-      skR.render(sc,cam);cx.clearRect(0,0,216,300);cx.drawImage(skR.domElement,8,2,284,395,0,0,216,300);TH[v]=cv.toDataURL();sc.remove(g);m.mesh.material.forEach(x=>x.dispose());if(skM)skR.render(skS,skC);
+      skR.render(sc,cam);cx.clearRect(0,0,216,300);{const D=skR.domElement,k=D.height/416;cx.drawImage(D,8*k,2*k,284*k,395*k,0,0,216,300)};TH[v]=cv.toDataURL();sc.remove(g);m.mesh.material.forEach(x=>x.dispose());if(skM)skR.render(skS,skC);
       document.querySelectorAll('img[data-th="'+v+'"]').forEach(i=>i.src=TH[v])}catch(e){}setTimeout(step,16)};step()}
 function paintRoad(el){const n=ROAD.length,cur=PROF.tr,best=PROF.best,Wn=96;let i=ROAD.findIndex(r=>r[0]>cur);if(i<0)i=n;
   const a=i>0?ROAD[i-1][0]:0,b=i<n?ROAD[i][0]:a,fr=i>=n?n-1:Math.max(0,(i-1)+(b>a?(cur-a)/(b-a):0));
@@ -1940,12 +1999,12 @@ function dragStrip(el){let x0=0,s0=0,dn=false,mv=0;el.addEventListener('wheel',e
   el.addEventListener('pointerdown',e=>{if(e.button)return;dn=true;mv=0;x0=e.clientX;s0=el.scrollLeft});addEventListener('pointermove',e=>{if(!dn)return;const d=e.clientX-x0;mv=Math.max(mv,Math.abs(d));if(mv>5){el.classList.add('drag');el.scrollLeft=s0-d}});
   addEventListener('pointerup',()=>{if(!dn)return;dn=false;setTimeout(()=>el.classList.remove('drag'),0)});el.addEventListener('click',e=>{if(mv>5){e.stopPropagation();e.preventDefault();mv=0}},true)}
 ['rstrip','road','pstrip'].forEach(id=>{const el=$(id);if(el)dragStrip(el)});
-function tabSync(){const o=[...document.querySelectorAll('.hov.on')].find(x=>!['ovUp','ovEnd','ovDay'].includes(x.id)),id=o?o.id:'play';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===id))}
+function tabSync(){const o=[...document.querySelectorAll('.hov.on')].find(x=>!['ovUp','ovEnd','ovDay','ovMode'].includes(x.id)),id=o?o.id:'play';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===id))}
 document.querySelectorAll('#tabs .tab').forEach(t=>t.onclick=e=>{e.stopPropagation();if(t.dataset.tab==='play'){document.querySelectorAll('.hov.on').forEach(o=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id))o.classList.remove('on')});tabSync()}else openOv(t.dataset.tab)});
 document.addEventListener('click',()=>setTimeout(tabSync,0));
 function openOv(id){document.querySelectorAll('.hov.on').forEach(o=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id))o.classList.remove('on')});$(id).classList.add('on');if(id==='ovQuest')paintQuests();if(id==='ovPass'){paintPass();genThumbs()}if(id==='ovShop')paintShop();if(id==='ovLocker'){paintCos();skPaint()}if(id==='ovSet')paintCloud();setTimeout(tabSync,0);if(id==='ovRoad')paintRoad($('road'));if(id==='ovLocker')paintLocker();if(id==='ovRoad'||id==='ovLocker')genThumbs()}
 document.querySelectorAll('[data-ov]').forEach(b=>b.onclick=e=>{e.stopPropagation();openOv(b.dataset.ov)});
-$('hroad').onclick=()=>openOv('ovRoad');
+$('hroad').onclick=()=>openOv('ovRoad');$('mok').onclick=()=>$('ovMode').classList.remove('on');
 document.querySelectorAll('.hov').forEach(o=>{o.addEventListener('click',e=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id)&&(e.target===o||e.target.classList.contains('ovx')))o.classList.remove('on')})});
 // Level-Up und neue Belohnungen nacheinander zeigen
 const UPQ=[];function nextUp(){if(endOpen)return;const q=UPQ.shift(),box=$('upbox');if(!q){$('ovUp').classList.remove('on');setTimeout(showDaily,300);return}$('ovUp').classList.add('on');genThumbs();
@@ -1998,7 +2057,7 @@ const pCount=()=>{const t=passTier().t;let n=0;for(let i=1;i<=t;i++)if(!PG.pcl.i
 function claimQuest(q){if(q.c||q.p<q.n)return;q.c=true;const r=qRew(q);PG.coins+=r.co;const ups=gainXP(r.xp);savePG();saveProf();coinFx();toast('+'+r.xp+' EP · +'+r.co+' Münzen');paintProg();paintProf();if(ups.length&&!$('ovUp').classList.contains('on'))setTimeout(nextUp,400)}
 function claimTier(t){if(PG.pcl.includes(t)||passTier().t<t)return;PG.pcl.push(t);grant(PASS[t-1]);savePG();coinFx();toast('Stufe '+t+': '+cosName(PASS[t-1]));paintProg()}
 const cosIcon=(id,big)=>{const k=id[0],v=id.slice(2);if(k==='s')return thImg(+v);if(k==='g')return '<div class="'+(big?'bsw':'gsw')+'" style="background:'+swatch(v)+'"></div>';if(k==='n')return '<div class="'+(big?'bnm':'nsw')+'" style="'+(v==='rgb'?'background:'+swatch(v)+';-webkit-background-clip:text;color:transparent':'color:'+v)+'">Aa</div>';if(k==='t')return big?'<div class="btt">„'+v+'“</div>':RIB;return '<div class="csw">'+v+'</div>'};
-function paintPass(){const P=passTier(),el=$('pstrip'),Wn=96,n=40;
+function paintPass(){const P=passTier(),el=$('pstrip'),Wn=170,n=40;
   $('phead').innerHTML='<div class="pl"><small>STUFE</small><b>'+P.t+'</b></div><div class="pw"><b>'+(P.t>=40?'Pass abgeschlossen! 🎉':'Noch '+(P.need-P.rest)+' EP bis Stufe '+(P.t+1))+'</b><div class="mbar"><i style="width:'+(P.t>=40?100:P.rest/P.need*100)+'%"></i></div><small style="opacity:.75">Nächste große Belohnung: '+(()=>{const nx=PASS.findIndex((x,i)=>i>=P.t&&x[0]!=='c');return nx<0?'–':'Stufe '+(nx+1)+' · '+cosName(PASS[nx])})()+'</small></div>';
   el.innerHTML='<div class="rin" style="width:'+(n*Wn)+'px"><div class="rline" style="width:'+((n-1)*Wn)+'px"><i style="width:'+(Math.max(0,P.t-1+(P.t<40?P.rest/P.need:0))*Wn)+'px"></i></div>'+PASS.map((id,k)=>{const t=k+1,got=P.t>=t,cl=PG.pcl.includes(t);return '<div class="pt'+(got?' got':'')+(cl?' cl':'')+'" data-t="'+t+'" style="left:'+(k*Wn)+'px"><div class="ri">'+cosIcon(id)+'</div><b>'+(id[0]==='c'?id.slice(2)+' Münzen':cosName(id).replace(/„|“/g,''))+'</b><small>Stufe '+t+'</small></div>'}).join('')+'</div>';
   el.scrollLeft=Math.max(0,P.t*Wn-el.clientWidth/2);const pc=pCount();$('pall').disabled=!pc;$('pinfo').textContent=pc?pc+' Belohnung'+(pc>1?'en':'')+' bereit':'Spiele Matches und erledige Aufgaben, um Stufen aufzusteigen.'}
@@ -2031,7 +2090,7 @@ function paintCos(){const tt=[...new Set([...ROAD.filter(r=>r[1]==='t'&&PROF.bes
 $('cosbar').onclick=e=>{const b=e.target.closest('.cch');if(!b)return;const k=b.dataset.k,v=b.dataset.v;if(k==='t')PG.eqT=v;else if(k==='g')PG.eqG=v;else PG.eqN=v;savePG();paintCos();paintProf()};
 // Startseite: „Heute“-Box
 function paintToday(){const fw=PG.fw===dayKey(),dq=PG.dq,dn=dq.filter(q=>q.p>=q.n).length,P=passTier(),qc=qCount(),pc=pCount();
-  $('today').innerHTML='<div class="tdy'+(fw?' ok':' hot')+'" data-go="play"><span class="ic">'+(fw?'✅':'⭐')+'</span><span class="tx">'+(fw?'Erster Sieg des Tages geholt':'Erster Sieg des Tages: <b>doppelte EP</b>')+'</span></div>'+
+  $('fwb').hidden=fw;$('today').innerHTML='<div class="tdy'+(fw?' ok':' hot')+'" data-go="play"><span class="ic">'+(fw?'✅':'⭐')+'</span><span class="tx">'+(fw?'Erster Sieg des Tages geholt':'Erster Sieg des Tages: <b>doppelte EP</b>')+'</span></div>'+
     '<div class="tdy'+(qc?' hot':'')+'" data-go="ovQuest"><span class="ic">📋</span><span class="tx">Tagesaufgaben '+dn+' / '+dq.length+(qc?' · <b style="color:var(--sun)">'+qc+' abholen!</b>':'')+'<div class="mbar"><i style="width:'+(dq.reduce((a,q)=>a+Math.min(1,q.p/q.n),0)/Math.max(1,dq.length)*100)+'%"></i></div></span></div>'+
     '<div class="tdy'+(pc?' hot':'')+'" data-go="ovPass"><span class="ic">🎖️</span><span class="tx">Saison-Pass Stufe '+P.t+(pc?' · <b style="color:var(--sun)">'+pc+' Belohnung'+(pc>1?'en':'')+'!</b>':'')+'<div class="mbar"><i style="width:'+(P.t>=40?100:P.rest/P.need*100)+'%"></i></div></span></div>'+
     (PG.streak>1?'<div class="tdy" data-go="ovQuest"><span class="ic">🔥</span><span class="tx">Login-Serie: '+PG.streak+' Tage · +'+streakBonus()+' % EP</span></div>':'')}
@@ -2745,7 +2804,7 @@ function pollInfo(){fetch('/info',{cache:'no-store'}).then(r=>r.json()).then(j=>
   if(net.host&&net.on){clearTimeout(net.pollT);net.pollT=setTimeout(pollInfo,j.tunnel?6000:2500)}}).catch(()=>{if(net.host&&net.on){clearTimeout(net.pollT);net.pollT=setTimeout(pollInfo,5000)}})}
 function mpUI(){const on=net.on;$('mpoff').hidden=net.avail;$('mpon').hidden=!net.avail;
   $('mpstart').hidden=on;$('mproom').hidden=!on;$('mpname').disabled=on;
-  $('rowmode').hidden=$('dinfo').hidden=net.client;$('rowdiff').hidden=net.client||isRanked();$('rowq').hidden=net.client;
+  $('rowmode').hidden=$('dinfo').hidden=net.client;paintMbtn();$('rowdiff').hidden=net.client||isRanked();$('rowq').hidden=net.client;
   {const ps=[...net.peers.values()].length,st=!on?1:net.host?(ps?(inGame?5:4):(net._copied?3:2)):0;['st1','st2','st3','st4'].forEach((id,k)=>{const el=$(id);if(el){el.className=st===0?'':k+1<st?'done':k+1===st?'now':''}});$('mpsteps').hidden=on&&net.client}
   $('mpst').hidden=!(on&&net.host);
   if(on&&net.host){const i=net.info||{},loc=/^(localhost|127\.|\[::1\])/.test(location.hostname),el=$('mpst');let c,t;
