@@ -11,6 +11,10 @@
     "node": ">=18"
   },
   "dependencies": {
+    "@neon/ai-sdk-provider": "^1.9.1",
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
+    "ai": "^7.1.5",
     "pg": "^8.13.1"
   }
 }
