@@ -9,6 +9,7 @@ const { spawn } = require('child_process');
 const PORT = +process.env.PORT || 8080;
 const DIR = __dirname;
 const GAME = path.join(DIR, process.env.BFA_FILE || 'Boxfight-Arena.html');
+const log = s => console.log(new Date().toLocaleTimeString('de-DE') + '  ' + s);
 const MAX_PLAYERS = 10, MAX_ROOMS = 300, MAX_MSGS = 900; // Nachrichten pro Sekunde und Verbindung
 // Im Internet (z. B. Render) läuft der Server dauerhaft: kein Tunnel, kein Browser-Fenster.
 const CLOUD = !!process.env.RENDER || process.argv.includes('--cloud');
@@ -36,13 +37,71 @@ const server = http.createServer((req, res) => {
     });
   } else if (u === '/info') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({ tunnel: tunnelUrl, tunnelState: CLOUD ? 'cloud' : tunnelState, lan: CLOUD ? [] : lanUrls(), port: PORT, cloud: CLOUD, url: PUBLIC_URL }));
+    res.end(JSON.stringify({ tunnel: tunnelUrl, tunnelState: CLOUD ? 'cloud' : tunnelState, lan: CLOUD ? [] : lanUrls(), port: PORT, cloud: CLOUD, url: PUBLIC_URL, saves: !!store }));
+  } else if (u === '/api/save' || u.startsWith('/api/save/')) {
+    saveApi(req, res, u);
   } else if (u === '/health') {
     res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok');
   } else {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Nicht gefunden');
   }
 });
+
+/* ---------- Online-Spielstand (Speichercode) ---------- */
+// Datenbank: Umgebungsvariable DATABASE_URL (z. B. Neon). Zum Testen ohne Datenbank: BFA_MEMSAVE=1.
+const SAVE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', SAVE_MAX = 60000;
+let store = null;
+if (process.env.DATABASE_URL) {
+  let Pool = null; try { ({ Pool } = require('pg')); } catch (e) { log('Modul "pg" fehlt – Online-Speichern ist aus.'); }
+  if (Pool) {
+    const url = process.env.DATABASE_URL, pool = new Pool({ connectionString: url, max: 3, idleTimeoutMillis: 20000, connectionTimeoutMillis: 15000, ...(/sslmode=/.test(url) ? {} : { ssl: true }) });
+    pool.on('error', e => log('Datenbank-Fehler: ' + e.message));
+    const ready = pool.query('CREATE TABLE IF NOT EXISTS bfa_saves (code text PRIMARY KEY, data jsonb NOT NULL, created timestamptz NOT NULL DEFAULT now(), updated timestamptz NOT NULL DEFAULT now())')
+      .then(() => log('Datenbank bereit – Online-Speichern ist an.')).catch(e => { log('Datenbank nicht erreichbar: ' + e.message); throw e; });
+    ready.catch(() => { });
+    store = {
+      async create(code, data) { await ready; const r = await pool.query('INSERT INTO bfa_saves (code, data) VALUES ($1, $2) ON CONFLICT DO NOTHING', [code, data]); return r.rowCount === 1; },
+      async get(code) { await ready; const r = await pool.query('SELECT data, updated FROM bfa_saves WHERE code = $1', [code]); return r.rows[0] ? { data: r.rows[0].data, updated: +new Date(r.rows[0].updated) } : null; },
+      async put(code, data) { await ready; const r = await pool.query('UPDATE bfa_saves SET data = $2, updated = now() WHERE code = $1', [code, data]); return r.rowCount === 1; }
+    };
+  }
+} else if (process.env.BFA_MEMSAVE) {
+  const mem = new Map();
+  store = {
+    async create(code, data) { if (mem.has(code)) return false; mem.set(code, { data: JSON.parse(data), updated: Date.now() }); return true; },
+    async get(code) { return mem.get(code) || null; },
+    async put(code, data) { if (!mem.has(code)) return false; mem.set(code, { data: JSON.parse(data), updated: Date.now() }); return true; }
+  };
+}
+// Schutz: höchstens 40 Anfragen und 12 falsche Codes pro Minute und Adresse
+const hits = new Map();
+setInterval(() => { const t = Date.now(); for (const [k, v] of hits) if (t - v.t > 60000) hits.delete(k); }, 60000).unref();
+const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+function limited(ip, bad) { const t = Date.now(); let h = hits.get(ip); if (!h || t - h.t > 60000) { h = { t, n: 0, bad: 0 }; hits.set(ip, h); } if (bad) h.bad++; else h.n++; return h.n > 40 || h.bad > 12; }
+const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
+function readBody(req, cb) { let n = 0; const parts = []; req.on('data', d => { n += d.length; if (n > SAVE_MAX + 2000) { req.destroy(); return; } parts.push(d); }); req.on('end', () => { try { cb(JSON.parse(Buffer.concat(parts).toString('utf8') || '{}')); } catch (e) { cb(null); } }); req.on('error', () => cb(null)); }
+const saveCode = () => { let c = ''; for (let i = 0; i < 8; i++) c += SAVE_CHARS[crypto.randomInt(SAVE_CHARS.length)]; return c; };
+const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function saveApi(req, res, u) {
+  const ip = ipOf(req);
+  if (limited(ip)) return json(res, 429, { err: 'Zu viele Anfragen – bitte kurz warten.' });
+  if (!store) return json(res, 503, { err: 'Online-Speichern ist auf diesem Server nicht eingerichtet.' });
+  const code = normCode(u.slice('/api/save/'.length)), m = req.method;
+  const fail = e => { log('Speicher-Fehler: ' + (e && e.message)); json(res, 500, { err: 'Die Datenbank antwortet gerade nicht. Versuch es gleich nochmal.' }); };
+  if (u === '/api/save' && m === 'POST') return readBody(req, async b => {
+    const d = b && b.data && typeof b.data === 'object' ? JSON.stringify(b.data) : null;
+    if (!d || d.length > SAVE_MAX) return json(res, 400, { err: 'Ungültiger Spielstand.' });
+    try { for (let i = 0; i < 5; i++) { const c = saveCode(); if (await store.create(c, d)) { log('Neuer Speichercode angelegt'); return json(res, 200, { code: c, updated: Date.now() }); } } json(res, 500, { err: 'Kein Code frei.' }); } catch (e) { fail(e); }
+  });
+  if (code.length !== 8) { limited(ip, true); return json(res, 404, { err: 'Diesen Code gibt es nicht.' }); }
+  if (m === 'GET') return (async () => { try { const r = await store.get(code); if (!r) { limited(ip, true); return json(res, 404, { err: 'Diesen Code gibt es nicht.' }); } json(res, 200, r); } catch (e) { fail(e); } })();
+  if (m === 'PUT' || m === 'POST') return readBody(req, async b => {
+    const d = b && b.data && typeof b.data === 'object' ? JSON.stringify(b.data) : null;
+    if (!d || d.length > SAVE_MAX) return json(res, 400, { err: 'Ungültiger Spielstand.' });
+    try { if (!(await store.put(code, d))) { limited(ip, true); return json(res, 404, { err: 'Diesen Code gibt es nicht.' }); } json(res, 200, { ok: 1, updated: Date.now() }); } catch (e) { fail(e); }
+  });
+  json(res, 405, { err: 'Nicht erlaubt.' });
+}
 
 // Spieldatei nur neu lesen und packen, wenn sie sich geändert hat
 let cache = null;
@@ -169,7 +228,6 @@ function leave(c) {
   }
 }
 
-const log = s => console.log(new Date().toLocaleTimeString('de-DE') + '  ' + s);
 
 /* ---------- Cloudflare-Tunnel für Freunde über das Internet ---------- */
 let cf = null, cfTries = 0, cfLast = [], cfStop = false, cfHad = false;
