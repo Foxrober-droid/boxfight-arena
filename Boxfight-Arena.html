@@ -372,6 +372,45 @@ body:has(.hov.pg.on) #hplay{visibility:hidden}
  #hroad{display:none}
 }
 @media(max-width:520px){#ptitle{display:none}.xpw{min-width:0}#hid,#hlv{overflow:hidden;min-width:0}#hlv{padding-right:8px}#pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hres{gap:4px}#hres .trb{padding:4px 6px}#hres .coin{padding:4px 8px}}
+
+/* Trophäen statt Level im Profil */
+#xpt{display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}#lvb .tri{width:15px;height:15px;opacity:.75}#lvb b{font-size:20px}#xpt .tri{width:12px;height:12px}
+#hroad .mbar{display:block;width:100%;margin-top:6px}
+.ep .pl{display:flex;align-items:center;justify-content:center}.ep .pl .tri{width:26px;height:26px}
+.upi{width:110px;height:96px;display:flex;align-items:center;justify-content:center}.upi .pki{width:84px;height:84px}
+/* Gleiter-Symbole */
+.gli{display:block;margin:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}.cch .gli{display:inline-block;width:30px;height:19px;vertical-align:middle;margin:-3px 6px 0 0;filter:none}
+.ri .gli{width:56px;height:35px}.si .pv .gli{width:170px;height:105px}
+/* Trophäenpfad */
+#rhead{display:flex;align-items:center;gap:18px;background:rgba(13,15,18,.74);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;margin-bottom:10px;flex-wrap:wrap}
+.rbadge{width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1a1a1a;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 0 0 4px rgba(255,255,255,.16);flex:none}
+.rbadge.bronze{background:linear-gradient(#f0b27a,#b8703e)}.rbadge.silber{background:linear-gradient(#f4f7fa,#a9b4bf)}.rbadge.gold{background:linear-gradient(#ffe68a,#e3a51c)}.rbadge.dia{background:linear-gradient(#e6f3ff,#8fb3d9)}
+.rbadge .tri{width:20px;height:20px;opacity:.7}.rbadge b{font:30px/1 'Lilita One',sans-serif}.rbadge small{font-size:11px;font-weight:800;opacity:.75}
+.rprog{flex:1;min-width:220px}.rprog b{font:20px 'Lilita One',sans-serif}.rprog .mbar{height:14px;margin:6px 0 4px;border-radius:8px}.rprog small{opacity:.75}
+.rnx{text-align:center}.rnx small{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.6}.rnx .ri{width:84px;height:84px;border-radius:14px;margin-top:3px;border:2px solid rgba(255,255,255,.35)}
+.rnx .ri .pki{width:64px;height:64px}.rnx .ri .gli{width:76px;height:47px}.rnx .ri .btt{font-size:12px;padding:4px 6px}.rnx .ri .bnm{font-size:30px}
+.rsplit{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;opacity:.9}.rsplit span{display:flex;justify-content:space-between;gap:14px}.rsplit b{display:flex;align-items:center;gap:3px;color:var(--sun)}.rsplit .tri{width:13px;height:13px}
+#road{height:318px;padding:0 10px}
+#road .rline{left:79px;top:262px;height:12px;border-radius:7px;background:rgba(255,255,255,.1);box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+#road .rline i{border-radius:7px;background:linear-gradient(90deg,#ffb01f,#ffd23f);box-shadow:0 0 10px rgba(255,210,63,.45)}
+#road .rn{top:16px;width:158px}
+#road .rc{position:relative;margin:0 7px;height:214px;padding:10px 8px;border-radius:16px;background:rgba(22,24,28,.9);border:2px solid rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;transition:transform .12s,border-color .12s}
+#road .rn:hover .rc{transform:translateY(-3px);border-color:rgba(255,255,255,.4)}
+#road .rk{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;opacity:.55}
+#road .ri{width:122px;height:128px;margin:6px auto 0;border-radius:12px;border:none;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.09),rgba(0,0,0,.42) 70%)}
+#road .ri .pki{width:92px;height:92px}#road .ri .gli{width:112px;height:69px}#road .ri .btt{font-size:15px;padding:8px 8px;line-height:1.15;text-align:center}#road .ri .bnm{font-size:46px}
+#road .ri .csw{font-size:26px}.rnx .ri .csw{font-size:16px}.rnx .ri .csw:before{width:34px!important;height:34px!important;margin-bottom:2px!important}.csw{text-align:center}.ri .csw:before,.upi .csw:before{content:"";display:block;width:50px;height:50px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#fff6c2,#f2c14e 45%,#b8862a);box-shadow:inset 0 -4px 0 rgba(0,0,0,.22)}
+#road .rn b{font:15px 'Lilita One',sans-serif;margin-top:auto;min-height:36px;display:flex;align-items:center;justify-content:center;line-height:1.1}
+#road .rdot{position:absolute;left:50%;top:241px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#2a2d33;border:3px solid rgba(255,255,255,.28);z-index:1}
+#road .rn small{position:absolute;left:50%;top:270px;transform:translateX(-50%);background:rgba(0,0,0,.5);padding:2px 9px;border-radius:9px;font:13px 'Lilita One',sans-serif;color:var(--sun);display:flex;gap:3px;align-items:center;white-space:nowrap}
+#road .rn small .tri{width:13px;height:13px}
+#road .rn.got .rc{border-color:rgba(255,210,63,.7)}#road .rn.got .rc:after{content:"✓";position:absolute;top:6px;right:10px;color:var(--sun);font-weight:900}
+#road .rn.got .rdot{background:var(--sun);border-color:#fff3c0;box-shadow:0 0 10px rgba(255,210,63,.7)}#road .rn.got small{background:rgba(255,210,63,.16)}
+#road .rn:not(.got) .ri:after{right:6px;bottom:4px}
+#road .rn.nxt .rc{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.12),0 10px 26px rgba(0,0,0,.45)}#road .rn.nxt .ri>*{filter:none}
+#road .rn.nxt .rdot{border-color:#fff;animation:pulse 1.2s infinite}
+#road .rc em{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--coral);color:#fff;font:12px 'Lilita One',sans-serif;font-style:normal;padding:2px 10px;border-radius:9px;white-space:nowrap;z-index:2;box-shadow:0 2px 0 #b8342a}
+#road .rme{top:256px;display:flex;align-items:center;gap:3px;z-index:3}#road .rme .tri{width:14px;height:14px}
 </style>
 </head>
 <body>
@@ -400,13 +439,13 @@ body:has(.hov.pg.on) #hplay{visibility:hidden}
 </div>
 <div id="menu">
   <div id="htop">
-    <div id="hid"><div id="hlv"><div id="lvb" class="bronze"><small>LV</small><b id="lvn">1</b></div><div class="xpw"><div class="pn"><b id="pname">Spieler</b><span id="ptitle">Neuling</span></div><div class="xpbar"><i id="xpf"></i></div><small id="xpt">0 / 100 EP</small></div></div>
+    <div id="hid"><div id="hlv"><div id="lvb" class="bronze"><svg class="tri" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm10 0v3a2 2 0 0 0 2-2V7z"/></svg><b id="lvn">0</b></div><div class="xpw"><div class="pn"><b id="pname">Spieler</b><span id="ptitle">Neuling</span></div><div class="xpbar"><i id="xpf"></i></div><small id="xpt"></small></div></div>
     </div>
-    <nav id="tabs"><button class="tab on" data-tab="play">Spielen</button><button class="tab" data-tab="ovQuest">Aufgaben<i class="dot" id="qdot"></i></button><button class="tab" data-tab="ovPass">Saison-Pass<i class="dot" id="pdot"></i></button><button class="tab" data-tab="ovShop">Shop<i class="dot" id="sdot"></i></button><button class="tab" data-tab="ovLocker">Spind</button><button class="tab" data-tab="ovMp">Freunde</button></nav>
-    <div id="hres"><button class="trb" data-ov="ovRoad" title="Battle-Royale-Trophäen – Klick öffnet den Trophäenpfad"><span class="tl">BR<small id="lgbr">Bronze</small></span><svg class="tri" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm10 0v3a2 2 0 0 0 2-2V7z"/></svg><b id="trnbr">0</b></button><button class="trb" data-ov="ovRoad" title="Boxfight-Trophäen – Klick öffnet den Trophäenpfad"><span class="tl">Box<small id="lgbf">Bronze</small></span><svg class="tri" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm10 0v3a2 2 0 0 0 2-2V7z"/></svg><b id="trnbf">0</b></button><span class="coin" id="coinv" title="Münzen – verdienst du in Matches, mit Aufgaben, im Pass und mit dem Login-Bonus">0</span><button class="nav ico" data-ov="ovSet" title="Einstellungen">⚙</button></div>
+    <nav id="tabs"><button class="tab on" data-tab="play">Spielen</button><button class="tab" data-tab="ovQuest">Aufgaben<i class="dot" id="qdot"></i></button><button class="tab" data-tab="ovRoad">Trophäenpfad<i class="dot" id="pdot"></i></button><button class="tab" data-tab="ovShop">Shop<i class="dot" id="sdot"></i></button><button class="tab" data-tab="ovLocker">Spind</button><button class="tab" data-tab="ovMp">Freunde</button></nav>
+    <div id="hres"><button class="trb" data-ov="ovRoad" title="Battle-Royale-Trophäen – Klick öffnet den Trophäenpfad"><span class="tl">BR<small id="lgbr">Bronze</small></span><svg class="tri" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm10 0v3a2 2 0 0 0 2-2V7z"/></svg><b id="trnbr">0</b></button><button class="trb" data-ov="ovRoad" title="Boxfight-Trophäen – Klick öffnet den Trophäenpfad"><span class="tl">Box<small id="lgbf">Bronze</small></span><svg class="tri" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm10 0v3a2 2 0 0 0 2-2V7z"/></svg><b id="trnbf">0</b></button><span class="coin" id="coinv" title="Münzen – verdienst du in Matches, mit Aufgaben, auf dem Trophäenpfad und mit dem Login-Bonus">0</span><button class="nav ico" data-ov="ovSet" title="Einstellungen">⚙</button></div>
   </div>
   <div id="hstage"><div id="res"></div><div id="ped"></div><canvas id="skprev" width="300" height="416" title="Ziehen zum Drehen"></canvas><button id="hskin" data-ov="ovLocker" title="Skin wechseln">Freizeit</button><div id="gain"></div><div id="today" hidden></div></div>
-  <div id="hplay"><i id="fwb" hidden>1. Sieg heute: doppelte EP</i><button id="mbtn" data-ov="ovMode" title="Spielmodus wählen"><i id="mbi">🪂</i><span class="mbt"><small>Spielmodus</small><b id="mbn">Battle Royale</b><em id="mbs">Ranked</em></span><span class="mbx">›</span></button><div class="btns"><button class="big" id="play">Spielen</button><button class="ghost" id="newm" hidden>Neues Match</button></div></div>
+  <div id="hplay"><i id="fwb" hidden>1. Sieg heute: +100 Münzen</i><button id="mbtn" data-ov="ovMode" title="Spielmodus wählen"><i id="mbi">🪂</i><span class="mbt"><small>Spielmodus</small><b id="mbn">Battle Royale</b><em id="mbs">Ranked</em></span><span class="mbx">›</span></button><div class="btns"><button class="big" id="play">Spielen</button><button class="ghost" id="newm" hidden>Neues Match</button></div></div>
   <div id="hroad" title="Trophäenpfad öffnen"><div class="rh"><b>🏆 Trophäenpfad</b><small id="rnext"></small></div><div class="rstrip" id="rstrip"></div></div>
   <div class="hov md" id="ovMode"><div class="ovp"><button class="ovx">✕</button><h2>Spielmodus</h2>
     <div class="row blk" id="rowmode"><div class="mcards" id="gmode"><button data-m="br"><i>🪂</i><b>Battle Royale</b><small>Solo · 20 Spieler</small></button><button data-m="duo"><i>👥</i><b>BR Duo</b><small>10 Zweierteams</small></button><button data-m="1v1"><i>🥊</i><b>Boxfight 1v1</b><small>Bis 5 Runden</small></button><button data-m="2v2"><i>⚔️</i><b>Boxfight 2v2</b><small>Team gegen Team</small></button><button data-m="zw"><i>🌀</i><b>Zonenkrieg</b><small>Solo · 12 Spieler</small></button><button data-m="zwd"><i>🌪️</i><b>Zonenkrieg Duo</b><small>6 Zweierteams</small><em class="new">NEU</em></button></div></div>
@@ -462,13 +501,11 @@ body:has(.hov.pg.on) #hplay{visibility:hidden}
       <div id="cal"></div>
       <div class="qhead"><b>Tagesaufgaben</b><small id="qtime"></small><button class="ghost sm" id="qrer">↻ Eine Aufgabe tauschen</button></div><div id="qday" class="qlist"></div>
       <div class="qhead"><b>Wochenaufgaben</b><small id="wtime"></small></div><div id="qweek" class="qlist"></div></div></div>
-  <div class="hov pg" id="ovPass"><div class="ovp wide"><button class="ovx">✕</button><h2>Saison-Pass <small class="pss">Saison 1 · 40 Stufen</small></h2>
-      <div id="phead"></div><div class="rstrip tall" id="pstrip"></div><div class="upb" style="justify-content:flex-start;margin-top:6px"><button class="big" id="pall">Alle abholen</button><small id="pinfo" style="opacity:.8"></small></div></div></div>
   <div class="hov pg" id="ovShop"><div class="ovp wide"><button class="ovx">✕</button><h2>Shop <small class="pss" id="shtime"></small></h2>
       <div id="shop"></div></div></div>
   <div class="hov" id="ovDay"><div class="ovp up" id="daybox"></div></div>
   <div class="hov" id="ovEnd"><div class="ovp end" id="endbox"></div></div>
-  <div class="hov pg" id="ovRoad"><div class="ovp wide"><button class="ovx">✕</button><h2>Trophäenpfad</h2><p class="note">Trophäen gibt es in <b>Ranked</b>. Der Pfad zählt Battle Royale und Boxfight zusammen.</p><div class="rstrip tall" id="road"></div><div id="rstats"></div></div></div>
+  <div class="hov pg" id="ovRoad"><div class="ovp wide"><button class="ovx">✕</button><h2>Trophäenpfad <small class="pss">Trophäen gibt es in Ranked · Battle Royale und Boxfight zählen zusammen</small></h2><div id="rhead"></div><div class="rstrip tall" id="road"></div><div id="rstats"></div></div></div>
   <div class="hov" id="ovUp"><div class="ovp up" id="upbox"></div></div>
 </div>
 <script>
@@ -1662,9 +1699,9 @@ function ambOne(fn,pan){OUT=ambOut(pan);try{fn()}finally{OUT=null}}
 function ambTick(dt){if(!AC||!AMB||AC.state!=='running')return;const A=AMB,T=AC.currentTime,P=player&&player.pos;if(!P)return;A.t+=dt;A.chk-=dt;
   if(A.chk<=0){A.chk=.4;const x=P.x,z=P.z;let c=0;for(const q of CITY){const d=rdist(q,x,z);if(d<60)c=Math.max(c,1-d/60)}A.c=c;
     const hs=houseAt(x,z,0);A.in=!!hs&&inGame&&P.y-gY(x,z)<(hs.h||2)*S-.5;A.alt=Math.max(0,P.y-gY(x,z));A.n=1-c}
-  const lv=opts.vol*(opts.amb==null?1:opts.amb)*(inGame?1:.7),gl=inGame&&player.glide;
+  const lv=opts.vol*(opts.amb==null?1:opts.amb)*(inGame?.4:.3),gl=inGame&&player.glide;
   AMBB.gain.setTargetAtTime(lv,T,.4);AMBF.frequency.setTargetAtTime(A.in?700:16000,T,.25);
-  const alt=A.alt,wv=.05+Math.min(.45,alt/70*.45)+(gl?.22:0)+(A.in?0:.03);
+  const alt=A.alt,wv=.02+Math.min(.16,alt/70*.16)+(gl?.07:0)+(A.in?0:.01);
   A.wind.g.gain.setTargetAtTime(wv,T,.6);A.wind.f.frequency.setTargetAtTime(380+Math.sin(A.t*.27)*140+Math.sin(A.t*.71)*60+Math.min(700,alt*7)+(gl?300:0),T,.4);
   A.leaves.g.gain.setTargetAtTime(A.in||alt>25?0:.05*A.n*(.6+.4*Math.sin(A.t*.4)),T,.6);A.leaves.f.frequency.setTargetAtTime(3200+Math.sin(A.t*.9)*600,T,.4);
   A.city.g.gain.setTargetAtTime(.26*A.c,T,.8);
@@ -2045,7 +2082,7 @@ $('diff').onclick=e=>{const b=e.target.closest('button');if(!b)return;diff=b.dat
 const paintDiff=()=>{[...$('diff').children].forEach(b=>b.classList.toggle('on',b.dataset.d===diff));[...$('qmode').children].forEach(b=>b.classList.toggle('on',(b.dataset.q==='r')===ranked));
   $('rowq').hidden=net.client;const rk=isRanked();$('rowdiff').hidden=rk;
   if(rk){const bf=gm==='1v1',lv=rankLv();let t=0;try{t=bf?PROF.trBF:PROF.trBR}catch(e){}$('dinfo').innerHTML='<b>Ranked</b>: Die Bots werden mit deinen '+(bf?'Boxfight':'Battle-Royale')+'-Trophäen immer stärker. Du hast '+t+' ('+league(t)+'), Gegner-Stufe jetzt: <b>'+TNAME[TIERS[Math.round(lv)]]+(lv%1>.25&&lv%1<.75?'+':'')+'</b>'+(bf?'':' (jeder Bot etwas anders)')+'. Siege bringen Trophäen, schlechte Platzierungen kosten welche.'+(net.host?' Mit Freunden zählt der Durchschnitt eurer Trophäen, und jeder bekommt seine eigenen.':'')}
-  else $('dinfo').textContent=(net.on?'':'Testspiel: alles frei einstellbar, keine Trophäen, halbe EP. ')+DIFF[diff].info+(gm==='br'?' Im Battle Royale ist jeder Bot unterschiedlich stark, rund um diese Stufe.':'');paintMbtn()};paintDiff();
+  else $('dinfo').textContent=(net.on?'':'Testspiel: alles frei einstellbar, keine Trophäen, halbe Münzen. ')+DIFF[diff].info+(gm==='br'?' Im Battle Royale ist jeder Bot unterschiedlich stark, rund um diese Stufe.':'');paintMbtn()};paintDiff();
 $('qmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;ranked=b.dataset.q==='r';try{localStorage.setItem('bfa_q',ranked?'rank':'test')}catch(x){}paintDiff();if(net.host){netLobby();mpUI()}};
 $('gfx').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.g===gfx)return;try{localStorage.setItem('bfa_gfx',b.dataset.g)}catch(x){}location.reload()};
 [...$('gfx').children].forEach(b=>b.classList.toggle('on',b.dataset.g===gfx));
@@ -2142,16 +2179,19 @@ async function cloudInit(){let info=null;try{info=await (await fetch('/info',{ca
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CS.on&&CS.code&&localStorage.getItem('bfa_dirty')==='1')cloudPush(true)});
 const PROF=(()=>{let p=null;try{p=JSON.parse(localStorage.getItem('bfa_prof'))}catch(e){}p=Object.assign({xp:0,lv:1,tr:0,best:0,games:0,wins:0,elims:0},p||{});if(p.trBR==null){p.trBR=p.tr||0;p.trBF=0;p.bestBR=p.tr||0;p.bestBF=0}p.tr=p.trBR+p.trBF;return p})();
 const saveProf=()=>{try{localStorage.setItem('bfa_prof',JSON.stringify(PROF))}catch(e){}cloudDirty()};
-const xpNeed=l=>100+(l-1)*50,FREE=[0,4,8],LVSKIN={2:1,3:5,4:9,6:2,8:6,10:12,12:13,15:15,20:17};
-const ROAD=[[0,'t','Neuling'],[15,'t','Sammler'],[30,'s',10],[50,'t','Bauprofi'],[80,'s',3],[110,'t','Scharfschütze'],[150,'s',7],[200,'t','Sturmläufer'],[250,'s',14],[320,'t','Box-König'],[400,'s',11],[500,'t','Taktiker'],[600,'s',16],[750,'t','Champion'],[900,'s',18],[1100,'t','Legende'],[1300,'t','Eiserne Wand'],[1600,'t','Unaufhaltbar'],[2000,'t','Arena-Meister']];
+const FREE=[0,4,8],LVSKIN_OLD={2:1,3:5,4:9,6:2,8:6,10:12,12:13,15:15,20:17};
+const ROAD_OLD=[[0,'t','Neuling'],[15,'t','Sammler'],[30,'s',10],[50,'t','Bauprofi'],[80,'s',3],[110,'t','Scharfschütze'],[150,'s',7],[200,'t','Sturmläufer'],[250,'s',14],[320,'t','Box-König'],[400,'s',11],[500,'t','Taktiker'],[600,'s',16],[750,'t','Champion'],[900,'s',18],[1100,'t','Legende'],[1300,'t','Eiserne Wand'],[1600,'t','Unaufhaltbar'],[2000,'t','Arena-Meister']];
+/* Trophäenpfad: [Trophäen-Bestwert, Belohnung] – s:Skin t:Titel g:Gleiter n:Namensfarbe p:Spitzhacke c:Münzen */
+const ROAD=[[0,'t:Neuling'],[10,'c:100'],[20,'s:1'],[30,'g:#ff5d4a'],[40,'t:Sammler'],[55,'s:5'],[70,'p:axe'],[85,'n:#ffd23f'],[100,'s:9'],[120,'t:Bauprofi'],[140,'c:200'],[160,'s:2'],[180,'g:#4ade80'],[200,'p:sword'],[225,'t:Scharfschütze'],[250,'s:10'],[280,'n:#7fe3ff'],[310,'s:6'],[340,'t:Sturmläufer'],[370,'g:#bc5af2'],[400,'s:3'],[440,'c:300'],[480,'t:Box-König'],[520,'s:12'],[560,'p:daxe'],[600,'n:#ff7ab6'],[650,'s:7'],[700,'t:Taktiker'],[750,'g:#111318'],[800,'s:13'],[870,'c:400'],[940,'s:14'],[1000,'t:Champion'],[1080,'s:15'],[1160,'p:sword_g'],[1250,'s:11'],[1350,'t:Legende'],[1450,'g:rgb'],[1550,'s:16'],[1650,'n:rgb'],[1750,'t:Eiserne Wand'],[1850,'s:17'],[1950,'t:Unaufhaltbar'],[2050,'s:18'],[2200,'t:Arena-Meister']];
+const roadNx=b=>ROAD.find(r=>r[0]>b),roadFr=b=>{const nx=roadNx(b);let a=0;for(const r of ROAD)if(r[0]<=b)a=r[0];return nx?Math.min(100,(b-a)/(nx[0]-a)*100):100};
 const TRS='<svg class="tri" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 2 2V7zm10 0v3a2 2 0 0 0 2-2V7z"/></svg>',RIB='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a6 6 0 0 1 3.5 10.9L17 22l-5-2.5L7 22l1.5-9.1A6 6 0 0 1 12 2zm0 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>';
 const TIERG={bronze:'linear-gradient(#f0b27a,#b8703e)',silber:'linear-gradient(#f4f7fa,#a9b4bf)',gold:'linear-gradient(#ffe68a,#e3a51c)',dia:'linear-gradient(#c9f6ff,#46b8e6)'};
 const skAvail=v=>!(v>=4&&v<8&&!(MDL&&MDL.women))&&!(v>=8&&!(MDL&&MDL.men2));
-function skinReq(v){if(FREE.includes(v))return null;for(const l in LVSKIN)if(LVSKIN[l]===v)return{l:+l};for(const r of ROAD)if(r[1]==='s'&&r[2]===v)return{t:r[0]};return null}
-const skinOpen=v=>{const q=skinReq(v);try{if(PG.own.includes('s:'+v))return true}catch(e){}return!q||(q.l&&PROF.lv>=q.l)||(q.t!=null&&PROF.best>=q.t)};
-const reqTxt=v=>{const q=skinReq(v);return!q?'':q.l?'Level '+q.l:TRS+' '+q.t};
-const curTitle=()=>{try{if(PG.eqT&&titleOwned(PG.eqT))return PG.eqT}catch(e){}let t='Neuling';for(const r of ROAD)if(r[1]==='t'&&PROF.best>=r[0])t=r[2];return t};
-const tierOf=l=>l>=20?'dia':l>=10?'gold':l>=5?'silber':'bronze';
+function skinReq(v){if(FREE.includes(v))return null;for(const r of ROAD)if(r[1]==='s:'+v)return{t:r[0]};return null}
+const skinOpen=v=>{const q=skinReq(v);try{if(PG.own.includes('s:'+v))return true}catch(e){}return!q||PROF.best>=q.t};
+const reqTxt=v=>{const q=skinReq(v);return!q?'':TRS+' '+q.t};
+const curTitle=()=>{try{if(PG.eqT&&titleOwned(PG.eqT))return PG.eqT}catch(e){}let t='Neuling';for(const r of ROAD)if(r[1][0]==='t'&&PROF.best>=r[0])t=r[1].slice(2);return t};
+const tierOf=t=>t>=1000?'dia':t>=400?'gold':t>=120?'silber':'bronze';
 const pnm=()=>{let n=($('mpname').value||'').trim();if(!n)try{n=localStorage.getItem('bfa_name')||''}catch(e){}return n||'Spieler'};
 const TH={};let thBusy=false;const thImg=v=>'<img data-th="'+v+'" src="'+(TH[v]||'data:image/gif;base64,R0lGODlhAQABAAAAACw=')+'" alt="">';
 function genThumbs(){if(thBusy||!MDL)return;if(!skR)skPrevBuild();if(!skR)return;const todo=SKV.map((_,i)=>i).filter(i=>!TH[i]&&skAvail(i));if(!todo.length)return;thBusy=true;
@@ -2160,38 +2200,45 @@ function genThumbs(){if(thBusy||!MDL)return;if(!skR)skPrevBuild();if(!skR)return
   const step=()=>{const v=todo.shift();if(v==null){thBusy=false;return}try{const L=skinLook({v,c:SKIN.c}),m=MDL.man(L.vi,L,L.sex),g=new THREE.Group();g.add(m.holder);g.rotation.y=Math.PI-.4;m.mixer.update(.5);sc.add(g);
       skR.render(sc,cam);cx.clearRect(0,0,216,300);{const D=skR.domElement,k=D.height/416;cx.drawImage(D,8*k,2*k,284*k,395*k,0,0,216,300)};TH[v]=cv.toDataURL();sc.remove(g);m.mesh.material.forEach(x=>x.dispose());if(skM)skR.render(skS,skC);
       document.querySelectorAll('img[data-th="'+v+'"]').forEach(i=>i.src=TH[v])}catch(e){}setTimeout(step,16)};step()}
-function paintRoad(el){const n=ROAD.length,cur=PROF.tr,best=PROF.best,Wn=96;let i=ROAD.findIndex(r=>r[0]>cur);if(i<0)i=n;
-  const a=i>0?ROAD[i-1][0]:0,b=i<n?ROAD[i][0]:a,fr=i>=n?n-1:Math.max(0,(i-1)+(b>a?(cur-a)/(b-a):0));
-  el.innerHTML='<div class="rin" style="width:'+(n*Wn)+'px"><div class="rline" style="width:'+((n-1)*Wn)+'px"><i style="width:'+(fr*Wn)+'px"></i></div>'+ROAD.map((r,k)=>'<div class="rn '+(best>=r[0]?'got':'')+'" style="left:'+(k*Wn)+'px"><div class="ri">'+(r[1]==='s'?thImg(r[2]):RIB)+'</div><b>'+(r[1]==='s'?'Skin: '+SKV[r[2]]:'Titel: '+r[2])+'</b><small>'+TRS+r[0]+'</small></div>').join('')+'<div class="rme" style="left:'+(fr*Wn+48)+'px">'+cur+'</div></div>';
-  el.scrollLeft=Math.max(0,fr*Wn-el.clientWidth/2+48)}
+const rName=id=>id[0]==='c'?id.slice(2)+' Münzen':cosName(id).replace(/„|“/g,''),rKind=id=>({s:'Skin',t:'Titel',g:'Gleiter',n:'Namensfarbe',p:'Spitzhacke',c:'Münzen'}[id[0]]);
+function paintRoad(el){const n=ROAD.length,cur=PROF.tr,best=PROF.best,Wn=158;let i=ROAD.findIndex(r=>r[0]>cur);if(i<0)i=n;
+  const a=i>0?ROAD[i-1][0]:0,b=i<n?ROAD[i][0]:a,fr=i>=n?n-1:Math.max(0,(i-1)+(b>a?(cur-a)/(b-a):0)),nx=ROAD.findIndex(r=>r[0]>best);
+  el.innerHTML='<div class="rin" style="width:'+(n*Wn+20)+'px"><div class="rline" style="width:'+((n-1)*Wn)+'px"><i style="width:'+(fr*Wn)+'px"></i></div>'+
+    ROAD.map((r,k)=>'<div class="rn'+(best>=r[0]?' got':'')+(k===nx?' nxt':'')+'" data-k="'+r[1][0]+'" style="left:'+(k*Wn)+'px"><div class="rc">'+(k===nx?'<em>Als Nächstes</em>':'')+'<span class="rk">'+rKind(r[1])+'</span><div class="ri">'+cosIcon(r[1],true)+'</div><b>'+rName(r[1])+'</b></div><i class="rdot"></i><small>'+TRS+r[0]+'</small></div>').join('')+
+    '<div class="rme" style="left:'+(fr*Wn+Wn/2)+'px">'+TRS+cur+'</div></div>';
+  el.scrollLeft=Math.max(0,fr*Wn-el.clientWidth/2+Wn/2)}
+function paintRhead(){const best=PROF.best,nx=roadNx(best),got=ROAD.filter(r=>best>=r[0]).length;
+  $('rhead').innerHTML='<div class="rbadge '+tierOf(PROF.tr)+'">'+TRS+'<b>'+PROF.tr+'</b><small>'+league(PROF.tr)+'</small></div>'+
+    '<div class="rprog"><b>'+(nx?'Noch '+(nx[0]-best)+' Trophäen bis „'+rName(nx[1])+'“':'Alle Belohnungen freigeschaltet!')+'</b><div class="mbar"><i style="width:'+roadFr(best)+'%"></i></div><small>'+got+' von '+ROAD.length+' Belohnungen · Bestwert '+best+' Trophäen</small></div>'+
+    (nx?'<div class="rnx"><small>'+rKind(nx[1])+'</small><div class="ri">'+cosIcon(nx[1],true)+'</div></div>':'')+
+    '<div class="rsplit"><span>Battle Royale<b>'+TRS+PROF.trBR+'</b></span><span>Boxfight<b>'+TRS+PROF.trBF+'</b></span></div>'}
 function paintLocker(){$('skgrid').innerHTML=SKV.map((nm,i)=>skAvail(i)?'<button class="skc'+(i===SKIN.v?' on':'')+(skinOpen(i)?'':' lk')+'" data-v="'+i+'">'+thImg(i)+'<b>'+nm+'</b><small>'+(i<4?'Mann':i<8?'Frau':'Figur')+'</small>'+(skinOpen(i)?'':'<em>🔒 '+reqTxt(i)+'</em>')+'</button>':'').join('')}
 $('skgrid').onclick=e=>{const b=e.target.closest('.skc');if(!b)return;const v=+b.dataset.v;if(!skinOpen(v)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('lkmsg').innerHTML='Noch gesperrt: freischalten mit '+reqTxt(v);return}$('lkmsg').textContent='';SKIN.v=v;skinSave()};
-function paintProf(){$('lvn').textContent=PROF.lv;$('lvb').className=tierOf(PROF.lv);const nd=xpNeed(PROF.lv);$('xpf').style.width=Math.min(100,PROF.xp/nd*100)+'%';$('xpt').textContent=PROF.xp+' / '+nd+' EP';
+function paintProf(){const nx0=roadNx(PROF.best);$('lvn').textContent=PROF.tr;$('lvb').className=tierOf(PROF.tr);$('xpf').style.width=roadFr(PROF.best)+'%';$('xpt').innerHTML=nx0?TRS+PROF.best+' / '+nx0[0]+' · '+rName(nx0[1]):'Trophäenpfad abgeschlossen';
   $('trnbr').textContent=PROF.trBR;$('trnbf').textContent=PROF.trBF;$('lgbr').textContent=league(PROF.trBR);$('lgbf').textContent=league(PROF.trBF);try{paintDiff()}catch(e){}$('ptitle').textContent=curTitle();$('pname').textContent=pnm();try{const nc=PG.eqN;$('pname').style.cssText=nc==='rgb'?'background:'+swatch(nc)+';-webkit-background-clip:text;background-clip:text;color:transparent':nc?'color:'+nc:''}catch(e){}$('hskin').textContent=SKV[SKIN.v];
-  const nx=ROAD.find(r=>r[0]>PROF.best);$('rnext').innerHTML=nx?'Nächste Belohnung bei '+nx[0]+' Trophäen (gesamt '+PROF.tr+'): '+(nx[1]==='s'?'Skin „'+SKV[nx[2]]+'“':'Titel „'+nx[2]+'“'):'Alle Belohnungen freigeschaltet!';
-  paintRoad($('rstrip'));if($('ovRoad').classList.contains('on'))paintRoad($('road'));if($('ovLocker').classList.contains('on'))paintLocker();
+  const nx=roadNx(PROF.best);$('rnext').innerHTML=(nx?'Noch '+(nx[0]-PROF.best)+' Trophäen bis '+rName(nx[1]):'Alle Belohnungen freigeschaltet!')+'<span class="mbar"><i style="width:'+roadFr(PROF.best)+'%"></i></span>';
+  paintRoad($('rstrip'));if($('ovRoad').classList.contains('on')){paintRoad($('road'));paintRhead()}if($('ovLocker').classList.contains('on'))paintLocker();
   $('rstats').innerHTML='<span>Battle Royale: '+PROF.trBR+' ('+league(PROF.trBR)+')</span><span>Boxfight: '+PROF.trBF+' ('+league(PROF.trBF)+')</span><span>Matches: '+PROF.games+'</span><span>Siege: '+PROF.wins+'</span><span>Elims: '+PROF.elims+'</span><span>Bestwert: '+PROF.best+' Trophäen</span>'}
 function dragStrip(el){let x0=0,s0=0,dn=false,mv=0;el.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){el.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
   el.addEventListener('pointerdown',e=>{if(e.button)return;dn=true;mv=0;x0=e.clientX;s0=el.scrollLeft});addEventListener('pointermove',e=>{if(!dn)return;const d=e.clientX-x0;mv=Math.max(mv,Math.abs(d));if(mv>5){el.classList.add('drag');el.scrollLeft=s0-d}});
   addEventListener('pointerup',()=>{if(!dn)return;dn=false;setTimeout(()=>el.classList.remove('drag'),0)});el.addEventListener('click',e=>{if(mv>5){e.stopPropagation();e.preventDefault();mv=0}},true)}
-['rstrip','road','pstrip'].forEach(id=>{const el=$(id);if(el)dragStrip(el)});
+['rstrip','road'].forEach(id=>{const el=$(id);if(el)dragStrip(el)});
 function tabSync(){const o=[...document.querySelectorAll('.hov.on')].find(x=>!['ovUp','ovEnd','ovDay','ovMode'].includes(x.id)),id=o?o.id:'play';document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===id))}
 document.querySelectorAll('#tabs .tab').forEach(t=>t.onclick=e=>{e.stopPropagation();if(t.dataset.tab==='play'){document.querySelectorAll('.hov.on').forEach(o=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id))o.classList.remove('on')});tabSync()}else openOv(t.dataset.tab)});
 document.addEventListener('click',()=>setTimeout(tabSync,0));
-function openOv(id){document.querySelectorAll('.hov.on').forEach(o=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id))o.classList.remove('on')});$(id).classList.add('on');if(id==='ovQuest')paintQuests();if(id==='ovPass'){paintPass();genThumbs()}if(id==='ovShop')paintShop();if(id==='ovLocker'){paintCos();skPaint()}if(id==='ovSet')paintCloud();setTimeout(tabSync,0);if(id==='ovRoad')paintRoad($('road'));if(id==='ovLocker')paintLocker();if(id==='ovRoad'||id==='ovLocker')genThumbs()}
+function openOv(id){document.querySelectorAll('.hov.on').forEach(o=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id))o.classList.remove('on')});$(id).classList.add('on');if(id==='ovQuest')paintQuests();if(id==='ovShop')paintShop();if(id==='ovLocker'){paintCos();skPaint()}if(id==='ovSet')paintCloud();setTimeout(tabSync,0);if(id==='ovRoad'){paintRoad($('road'));paintRhead();if((PG.rseen||0)<PROF.best){PG.rseen=PROF.best;savePG();paintProg()}}if(id==='ovLocker')paintLocker();if(id==='ovRoad'||id==='ovLocker')genThumbs()}
 document.querySelectorAll('[data-ov]').forEach(b=>b.onclick=e=>{e.stopPropagation();openOv(b.dataset.ov)});
 $('hroad').onclick=()=>openOv('ovRoad');$('mok').onclick=()=>$('ovMode').classList.remove('on');
 document.querySelectorAll('.hov').forEach(o=>{o.addEventListener('click',e=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id)&&(e.target===o||e.target.classList.contains('ovx')))o.classList.remove('on')})});
 // Level-Up und neue Belohnungen nacheinander zeigen
 const UPQ=[];function nextUp(){if(endOpen)return;const q=UPQ.shift(),box=$('upbox');if(!q){$('ovUp').classList.remove('on');setTimeout(showDaily,300);return}$('ovUp').classList.add('on');genThumbs();
-  let h='',sk=null;if(q.k==='lv'){sk=q.s!=null?q.s:null;h='<div class="upk">LEVEL UP!</div><div class="upl" style="background:'+TIERG[tierOf(q.l)]+'">'+q.l+'</div>'}
-  else{const r=q.r;sk=r[1]==='s'?r[2]:null;h='<div class="upk">TROPHÄENPFAD</div><div class="upt">'+TRS.replace('class="tri"','class="tri" style="width:40px;height:40px;vertical-align:-6px"')+' '+r[0]+'</div>'}
-  if(sk!=null&&!skAvail(sk))sk=null;
-  const nl=Object.keys(LVSKIN).map(Number).find(l=>l>q.l);
-  h+=sk!=null?'<div class="upr">'+thImg(sk)+'<div><b>Neuer Skin freigeschaltet</b><br>„'+SKV[sk]+'“</div></div>':q.k==='road'?'<div class="upr"><b>Neuer Titel: „'+q.r[2]+'“</b></div>':'<div class="upr"><b>'+(nl?'Nächster Skin bei Level '+nl:'Weiter so!')+'</b></div>';
-  h+='<div class="upb">'+(sk!=null?'<button class="ghost" id="upeq">Anziehen</button>':'')+'<button class="big" id="upok">Weiter</button></div>';box.innerHTML=h;
-  $('upok').onclick=nextUp;if($('upeq'))$('upeq').onclick=()=>{SKIN.v=sk;skinSave();nextUp()};sfx('elim',.8)}
-/* ---------- Fortschritt: Münzen, Aufgaben, Saison-Pass, Shop, Login ---------- */
+  const r=q.r,id=r[1],k=id[0],v=id.slice(2);let sk=k==='s'?+v:null;if(sk!=null&&!skAvail(sk))sk=null;
+  let h='<div class="upk">TROPHÄENPFAD</div><div class="upt">'+TRS.replace('class="tri"','class="tri" style="width:40px;height:40px;vertical-align:-6px"')+' '+r[0]+'</div>';
+  h+=sk!=null?'<div class="upr">'+thImg(sk)+'<div><b>Neuer Skin freigeschaltet</b><br>„'+SKV[sk]+'“</div></div>':'<div class="upr"><div class="upi">'+cosIcon(id,true)+'</div><div><b>'+({t:'Neuer Titel',g:'Neue Gleiterfarbe',n:'Neue Namensfarbe',p:'Neue Spitzhacke',c:'Münzen erhalten',s:'Neuer Skin'}[k])+'</b><br>'+rName(id)+'</div></div>';
+  const eq=sk!=null||'tgnp'.includes(k);
+  h+='<div class="upb">'+(eq?'<button class="ghost" id="upeq">'+(k==='t'?'Verwenden':'Ausrüsten')+'</button>':'')+'<button class="big" id="upok">Weiter</button></div>';box.innerHTML=h;
+  $('upok').onclick=nextUp;if($('upeq'))$('upeq').onclick=()=>{if(sk!=null){SKIN.v=sk;skinSave()}else{if(k==='t')PG.eqT=v;if(k==='g')PG.eqG=v;if(k==='n')PG.eqN=v;if(k==='p')PG.eqP=v;savePG();paintProf()}nextUp()};sfx('elim',.8)}
+/* ---------- Fortschritt: Münzen, Aufgaben, Trophäenpfad, Shop, Login ---------- */
 let MS={build:0,chest:0,dmg:0,rev:0};function msReset(){MS={build:0,chest:0,dmg:0,rev:0}}
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),weekKey=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5/7+ (4/7));
 const PG=(()=>{let p=null;try{p=JSON.parse(localStorage.getItem('bfa_pg'))}catch(e){}return Object.assign({coins:0,pxp:0,pcl:[],own:[],eqT:'',eqG:'',eqN:'',eqP:'',day:'',wk:-1,dq:[],wq:[],rer:1,streak:0,cal:0,calCl:true,fw:'',ws:0,shopSeen:''},p||{})})();
@@ -2204,7 +2251,7 @@ const QD={elim:{t:n=>'Eliminiere '+n+' Gegner',v:[5,8,12],k:o=>o.elims||0,ic:'�
   round:{t:n=>'Gewinne '+n+' Boxfight-Runden',v:[4,7,10],k:o=>o.br?0:(o.rp||0),ic:'🔥'},br:{t:n=>'Spiele '+n+' Battle-Royale-Runden',v:[2,3,4],k:o=>o.br?1:0,ic:'🌪️'}};
 const QW=[['elim',40],['game',12],['win',4],['build',600],['chest',20],['dmg',10000],['round',25],['top5',8]];
 function mkQuest(id,lv,n){const d=QD[id];return{id,n:n||d.v[lv],p:0,c:false,lv}}
-const qRew=q=>q.w?{xp:700,co:250}:{xp:[150,220,300][q.lv]||200,co:[50,75,100][q.lv]||75};
+const qRew=q=>q.w?{co:300}:{co:[60,90,120][q.lv]||90};
 function newDailies(){const r=rngS(dayKey()+Math.random()),ids=Object.keys(QD),out=[];while(out.length<3){const id=ids[Math.floor(r()*ids.length)];if(out.some(q=>q.id===id))continue;out.push(mkQuest(id,out.length))}return out}
 function newWeeklies(){const r=rngS('w'+weekKey()),pool=QW.slice(),out=[];while(out.length<3){const k=pool.splice(Math.floor(r()*pool.length),1)[0];const q=mkQuest(k[0],2,k[1]);q.w=1;out.push(q)}return out}
 function pgDay(){const t=dayKey();if(PG.day!==t){const y=new Date();y.setDate(y.getDate()-1);PG.streak=PG.day===dayKey(y)?PG.streak+1:1;PG.day=t;PG.cal=PG.cal%7+1;PG.calCl=false;PG.dq=newDailies();PG.rer=1}
@@ -2215,9 +2262,9 @@ const streakBonus=()=>Math.min(25,Math.max(0,PG.streak-1)*5);
 // Kosmetik: t:Titel  g:Gleiterfarbe  n:Namensfarbe  s:Skin
 const GLD={'#ff5d4a':'Feuer','#4ade80':'Smaragd','#3f9dff':'Ozean','#bc5af2':'Amethyst','#ffd23f':'Sonne','#111318':'Schatten','#f4f7fa':'Schnee','#ff7ab6':'Bonbon','rgb':'Regenbogen','#f7a928':'Gold'};
 const NMC={'#ffd23f':'Gold','#7fe3ff':'Eis','#ff7ab6':'Pink','#9ff0b0':'Minze','#ff8a5c':'Lava','#c9a6ff':'Lavendel','rgb':'Regenbogen'};
-const XTITLES=['Saison-Starter','Gleitkünstler','Bau-Maschine','Unbesiegbar','Saison-Champion','Truhenjäger','Kopfschuss-Profi','Nachtfalke','Sturmreiter','Edit-Gott','Treue Seele','Glückspilz','Rampenrakete'];
+const XTITLES=['Gleitkünstler','Bau-Maschine','Unbesiegbar','Truhenjäger','Kopfschuss-Profi','Nachtfalke','Sturmreiter','Edit-Gott','Treue Seele','Glückspilz','Rampenrakete'];
 const owns=id=>PG.own.includes(id);
-const titleOwned=t=>ROAD.some(r=>r[1]==='t'&&r[2]===t&&PROF.best>=r[0])||owns('t:'+t);
+const titleOwned=t=>ROAD.some(r=>r[1]==='t:'+t&&PROF.best>=r[0])||owns('t:'+t);
 const cosName=id=>{const k=id[0],v=id.slice(2);return k==='p'?'Spitzhacke „'+(PKS[v]||v)+'“':k==='t'?'Titel „'+v+'“':k==='g'?'Gleiter „'+(GLD[v]||v)+'“':k==='n'?'Namensfarbe „'+(NMC[v]||v)+'“':k==='s'?'Skin „'+SKV[+v]+'“':k==='c'?v+' Münzen':id};
 function pkIcon(v,big){const gd=/_g$/.test(v),t=v.replace(/_g$/,''),m=gd?'#f2c14e':'#c9d1d9',m2=gd?'#b8862a':'#8b949e',w='#8a5a34',z=big?96:34;
   const S={'':'<rect x="30" y="16" width="4" height="44" rx="2" fill="'+w+'"/><rect x="29" y="44" width="6" height="12" rx="2" fill="#2b2623"/><path d="M10 20 Q32 4 54 20 L52 23 Q32 11 12 23Z" fill="'+m+'"/><rect x="27" y="10" width="10" height="12" rx="2" fill="'+m2+'"/>',
@@ -2228,32 +2275,37 @@ function pkIcon(v,big){const gd=/_g$/.test(v),t=v.replace(/_g$/,''),m=gd?'#f2c14
     daxe:'<rect x="30" y="6" width="4" height="54" rx="2" fill="'+w+'"/><path d="M34 9 L44 6 Q56 18 44 32 L34 28Z M30 9 L20 6 Q8 18 20 32 L30 28Z" fill="'+m+'"/><rect x="28" y="8" width="8" height="21" rx="2" fill="'+m2+'"/>',
     hammer:'<rect x="30" y="18" width="4" height="42" rx="2" fill="'+w+'"/><rect x="14" y="6" width="36" height="16" rx="3" fill="'+m+'"/><rect x="27" y="5" width="10" height="18" rx="2" fill="'+m2+'"/>'};
   return '<svg class="pki" viewBox="0 0 64 64" width="'+z+'" height="'+z+'"><g transform="rotate(35 32 32)">'+(S[t]||S[''])+'</g></svg>'}
+let _gid=0;function gldIcon(v,big){const id='glg'+(++_gid),rgb=v==='rgb',c=rgb?'url(#'+id+')':v,w=big?150:46;
+  return '<svg class="gli" viewBox="0 0 100 62" width="'+w+'" height="'+Math.round(w*.62)+'">'+(rgb?'<defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#f44"/><stop offset=".25" stop-color="#fd3"/><stop offset=".5" stop-color="#4e8"/><stop offset=".75" stop-color="#4af"/><stop offset="1" stop-color="#c6f"/></linearGradient></defs>':'')+
+    '<path d="M50 6 L97 34 Q74 29 50 30 Q26 29 3 34 Z" fill="'+c+'" stroke="rgba(255,255,255,.32)" stroke-width="1.3" stroke-linejoin="round"/>'+
+    '<path d="M50 6 L97 34 Q74 29 50 30Z" fill="rgba(0,0,0,.24)"/><path d="M14 31 L50 13 L86 31" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/><path d="M50 6 V30" stroke="rgba(255,255,255,.6)" stroke-width="1.8"/>'+
+    '<path d="M50 30 L37 55 M50 30 L63 55" stroke="#8b949e" stroke-width="2.2" stroke-linecap="round"/><path d="M34 55 H66" stroke="#c9d1d9" stroke-width="3.2" stroke-linecap="round"/><circle cx="50" cy="43" r="4" fill="#e9eef3"/></svg>'}
 const swatch=v=>v==='rgb'?'linear-gradient(90deg,#f44,#fd3,#4e8,#4af,#c6f)':v;
-const PASS=(()=>{const P=[],sp={6:'p:axe',16:'p:sword',26:'p:daxe',36:'p:sword_g',2:'t:Saison-Starter',4:'g:#ff5d4a',5:'n:#ffd23f',7:'c:150',8:'g:#4ade80',10:'s:12',12:'t:Gleitkünstler',14:'n:#7fe3ff',15:'g:#bc5af2',17:'t:Truhenjäger',18:'c:250',20:'s:15',22:'t:Bau-Maschine',24:'g:#111318',25:'n:#ff7ab6',27:'t:Nachtfalke',28:'c:300',30:'s:17',32:'t:Unbesiegbar',34:'g:rgb',35:'n:rgb',37:'t:Sturmreiter',38:'c:400',40:'t:Saison-Champion'};
-  for(let t=1;t<=40;t++)P.push(sp[t]||('c:'+(t%5===0?150:60)));return P})();
-PASS.forEach((id,k)=>{if(id[0]==='p'&&PG.pcl.includes(k+1)&&!owns(id))PG.own.push(id)});
-const tierCost=t=>t<10?300:t<25?450:600;
-function passTier(x=PG.pxp){let t=0,rest=x;while(t<40&&rest>=tierCost(t+1)){rest-=tierCost(t+1);t++}return{t,rest,need:t<40?tierCost(t+1):1}}
+/* Umstellung (einmalig): Saison-Pass und Level entfallen – alles bisher Freigeschaltete bleibt erhalten */
+if(!PG.mg2){try{
+  for(const l in LVSKIN_OLD)if((PROF.lv||1)>=+l&&!owns('s:'+LVSKIN_OLD[l]))PG.own.push('s:'+LVSKIN_OLD[l]);
+  for(const r of ROAD_OLD)if(PROF.best>=r[0]){const id=(r[1]==='s'?'s:':'t:')+r[2];if(!owns(id))PG.own.push(id)}
+  const PO={6:'p:axe',16:'p:sword',26:'p:daxe',36:'p:sword_g',2:'t:Saison-Starter',4:'g:#ff5d4a',5:'n:#ffd23f',7:'c:150',8:'g:#4ade80',10:'s:12',12:'t:Gleitkünstler',14:'n:#7fe3ff',15:'g:#bc5af2',17:'t:Truhenjäger',18:'c:250',20:'s:15',22:'t:Bau-Maschine',24:'g:#111318',25:'n:#ff7ab6',27:'t:Nachtfalke',28:'c:300',30:'s:17',32:'t:Unbesiegbar',34:'g:rgb',35:'n:rgb',37:'t:Sturmreiter',38:'c:400',40:'t:Saison-Champion'},tc=t=>t<10?300:t<25?450:600;
+  let t=0,x=PG.pxp||0;while(t<40&&x>=tc(t+1)){x-=tc(t+1);t++}
+  for(let i=1;i<=t;i++){const id=PO[i]||('c:'+(i%5===0?150:60));if((PG.pcl||[]).includes(i)){if(id[0]==='p'&&!owns(id))PG.own.push(id);continue}if(id[0]==='c')PG.coins+=+id.slice(2);else if(!owns(id))PG.own.push(id)}
+}catch(e){}PG.mg2=true;savePG()}
+/* Erreichte Stufen des Trophäenpfads gutschreiben (Münzen, Gleiter, Namensfarben, Spitzhacken; Skins und Titel gelten über den Bestwert) */
+function roadSync(show){PG.rg=PG.rg||[];let ch=false;for(const r of ROAD)if(PROF.best>=r[0]&&!PG.rg.includes(r[0])){PG.rg.push(r[0]);ch=true;const id=r[1];
+    if(id[0]==='c')PG.coins+=+id.slice(2);else if('gnp'.includes(id[0])&&!owns(id))PG.own.push(id);if(show&&r[0]>0)UPQ.push({k:'road',r})}
+  if(ch)savePG();return ch}
+roadSync(false);
+const rNew=()=>ROAD.filter(r=>r[0]>0&&r[0]<=PROF.best&&r[0]>(PG.rseen||0)).length;
 function grant(id){if(id[0]==='c'){PG.coins+=+id.slice(2);return}if(id[0]==='s'&&skinOpen(+id.slice(2))&&!owns(id)){PG.coins+=300;toast('Skin schon frei – dafür +300 Münzen');return}if(!owns(id))PG.own.push(id)}
-function gainXP(n){PROF.xp+=n;PG.pxp+=n;const ups=[];while(PROF.xp>=xpNeed(PROF.lv)){PROF.xp-=xpNeed(PROF.lv);PROF.lv++;ups.push(PROF.lv)}for(const l of ups)UPQ.push({k:'lv',l,s:LVSKIN[l]});return ups}
 function coinFx(){const c=$('coinv');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');sfx('pickup')}
 function qProgress(o){const res=[];for(const q of[...PG.dq,...PG.wq]){if(q.c||q.p>=q.n)continue;const d=QD[q.id].k(o,MS);if(d>0){const p0=q.p;q.p=Math.min(q.n,q.p+d);res.push({q,p0})}}return res}
 const qCount=()=>[...PG.dq,...PG.wq].filter(q=>!q.c&&q.p>=q.n).length;
-const pCount=()=>{const t=passTier().t;let n=0;for(let i=1;i<=t;i++)if(!PG.pcl.includes(i))n++;return n};
-function claimQuest(q){if(q.c||q.p<q.n)return;q.c=true;const r=qRew(q);PG.coins+=r.co;const ups=gainXP(r.xp);savePG();saveProf();coinFx();toast('+'+r.xp+' EP · +'+r.co+' Münzen');paintProg();paintProf();if(ups.length&&!$('ovUp').classList.contains('on'))setTimeout(nextUp,400)}
-function claimTier(t){if(PG.pcl.includes(t)||passTier().t<t)return;PG.pcl.push(t);grant(PASS[t-1]);savePG();coinFx();toast('Stufe '+t+': '+cosName(PASS[t-1]));paintProg()}
-const cosIcon=(id,big)=>{const k=id[0],v=id.slice(2);if(k==='s')return thImg(+v);if(k==='p')return pkIcon(v,big);if(k==='g')return '<div class="'+(big?'bsw':'gsw')+'" style="background:'+swatch(v)+'"></div>';if(k==='n')return '<div class="'+(big?'bnm':'nsw')+'" style="'+(v==='rgb'?'background:'+swatch(v)+';-webkit-background-clip:text;color:transparent':'color:'+v)+'">Aa</div>';if(k==='t')return big?'<div class="btt">„'+v+'“</div>':RIB;return '<div class="csw">'+v+'</div>'};
-function paintPass(){const P=passTier(),el=$('pstrip'),Wn=170,n=40;
-  $('phead').innerHTML='<div class="pl"><small>STUFE</small><b>'+P.t+'</b></div><div class="pw"><b>'+(P.t>=40?'Pass abgeschlossen! 🎉':'Noch '+(P.need-P.rest)+' EP bis Stufe '+(P.t+1))+'</b><div class="mbar"><i style="width:'+(P.t>=40?100:P.rest/P.need*100)+'%"></i></div><small style="opacity:.75">Nächste große Belohnung: '+(()=>{const nx=PASS.findIndex((x,i)=>i>=P.t&&x[0]!=='c');return nx<0?'–':'Stufe '+(nx+1)+' · '+cosName(PASS[nx])})()+'</small></div>';
-  el.innerHTML='<div class="rin" style="width:'+(n*Wn)+'px"><div class="rline" style="width:'+((n-1)*Wn)+'px"><i style="width:'+(Math.max(0,P.t-1+(P.t<40?P.rest/P.need:0))*Wn)+'px"></i></div>'+PASS.map((id,k)=>{const t=k+1,got=P.t>=t,cl=PG.pcl.includes(t);return '<div class="pt'+(got?' got':'')+(cl?' cl':'')+'" data-t="'+t+'" style="left:'+(k*Wn)+'px"><div class="ri">'+cosIcon(id)+'</div><b>'+(id[0]==='c'?id.slice(2)+' Münzen':cosName(id).replace(/„|“/g,''))+'</b><small>Stufe '+t+'</small></div>'}).join('')+'</div>';
-  el.scrollLeft=Math.max(0,P.t*Wn-el.clientWidth/2);const pc=pCount();$('pall').disabled=!pc;$('pinfo').textContent=pc?pc+' Belohnung'+(pc>1?'en':'')+' bereit':'Spiele Matches und erledige Aufgaben, um Stufen aufzusteigen.'}
-$('pstrip').onclick=e=>{const p=e.target.closest('.pt');if(p)claimTier(+p.dataset.t)};
-$('pall').onclick=()=>{const t=passTier().t;for(let i=1;i<=t;i++)if(!PG.pcl.includes(i)){PG.pcl.push(i);grant(PASS[i-1])}savePG();coinFx();toast('Alle Pass-Belohnungen abgeholt!');paintProg()};
-function qHTML(q,i){const d=QD[q.id],r=qRew(q),fin=q.p>=q.n;return '<div class="q'+(q.c?' got':fin?' done':'')+'"><span style="font-size:24px">'+d.ic+'</span><div class="qt"><b>'+d.t(q.n)+'</b><div class="mbar"><i style="width:'+(q.p/q.n*100)+'%"></i></div><small>'+Math.min(q.p,q.n)+' / '+q.n+' · +'+r.xp+' EP · <span class="cn">'+r.co+'</span></small></div>'+(q.c?'<span>✓</span>':fin?'<button class="qbtn" data-q="'+i+'">Abholen</button>':'')+'</div>'}
+function claimQuest(q){if(q.c||q.p<q.n)return;q.c=true;const r=qRew(q);PG.coins+=r.co;savePG();coinFx();toast('+'+r.co+' Münzen');paintProg()}
+const cosIcon=(id,big)=>{const k=id[0],v=id.slice(2);if(k==='s')return thImg(+v);if(k==='p')return pkIcon(v,big);if(k==='g')return gldIcon(v,big);if(k==='n')return '<div class="'+(big?'bnm':'nsw')+'" style="'+(v==='rgb'?'background:'+swatch(v)+';-webkit-background-clip:text;color:transparent':'color:'+v)+'">Aa</div>';if(k==='t')return big?'<div class="btt">„'+v+'“</div>':RIB;return '<div class="csw">'+v+'</div>'};
+function qHTML(q,i){const d=QD[q.id],r=qRew(q),fin=q.p>=q.n;return '<div class="q'+(q.c?' got':fin?' done':'')+'"><span style="font-size:24px">'+d.ic+'</span><div class="qt"><b>'+d.t(q.n)+'</b><div class="mbar"><i style="width:'+(q.p/q.n*100)+'%"></i></div><small>'+Math.min(q.p,q.n)+' / '+q.n+' · <span class="cn">'+r.co+'</span></small></div>'+(q.c?'<span>✓</span>':fin?'<button class="qbtn" data-q="'+i+'">Abholen</button>':'')+'</div>'}
 const untilMid=()=>{const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);const s=Math.max(0,(m-d)/1000|0);return Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min'};
 function paintQuests(){$('cal').innerHTML=CAL.map((c,i)=>{const d=i+1,got=d<PG.cal||d===PG.cal&&PG.calCl,nw=d===PG.cal&&!PG.calCl;return '<div class="cd'+(got?' got':'')+(nw?' now':'')+(d===7?' c7':'')+'">Tag '+d+'<b>'+c+'</b><span class="cn"></span>'+(got?' ✓':'')+'</div>'}).join('');
   $('qday').innerHTML=PG.dq.map((q,i)=>qHTML(q,i)).join('');$('qweek').innerHTML=PG.wq.map((q,i)=>qHTML(q,'w'+i)).join('');
-  $('qtime').textContent='Neue Aufgaben in '+untilMid()+' · Login-Serie: '+PG.streak+' Tag'+(PG.streak>1?'e':'')+(streakBonus()?' (+'+streakBonus()+' % EP)':'');$('wtime').textContent='Gelten die ganze Woche';
+  $('qtime').textContent='Neue Aufgaben in '+untilMid()+' · Login-Serie: '+PG.streak+' Tag'+(PG.streak>1?'e':'')+(streakBonus()?' (+'+streakBonus()+' % Münzen)':'');$('wtime').textContent='Gelten die ganze Woche';
   $('qrer').disabled=PG.rer<1||!PG.dq.some(q=>!q.c&&q.p<q.n);$('qrer').textContent=PG.rer>0?'↻ Eine Aufgabe tauschen':'Tauschen erst morgen wieder'}
 $('ovQuest').addEventListener('click',e=>{const b=e.target.closest('.qbtn');if(!b)return;const k=b.dataset.q,q=k[0]==='w'?PG.wq[+k.slice(1)]:PG.dq[+k];if(q)claimQuest(q)});
 $('qrer').onclick=()=>{if(PG.rer<1)return;const i=PG.dq.findIndex(q=>!q.c&&q.p<q.n);if(i<0)return;const ids=Object.keys(QD).filter(id=>!PG.dq.some(q=>q.id===id));PG.dq[i]=mkQuest(ids[Math.floor(Math.random()*ids.length)],PG.dq[i].lv);PG.rer--;savePG();paintProg()};
@@ -2268,58 +2320,56 @@ function paintShop(){const it=shopItems();$('shtime').textContent='Neue Angebote
   if(PG.shopSeen!==dayKey()){PG.shopSeen=dayKey();savePG()}genThumbs()}
 $('shop').onclick=e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;const id=b.dataset.id,p=price(id);if(PG.coins<p)return;PG.coins-=p;if(!owns(id))PG.own.push(id);savePG();coinFx();toast('Gekauft: '+cosName(id));paintProg();if(id[0]==='s')paintLocker()};
 // Spind: Titel, Gleiter, Namensfarbe
-function paintCos(){const tt=[...new Set([...ROAD.filter(r=>r[1]==='t'&&PROF.best>=r[0]).map(r=>r[2]),...PG.own.filter(x=>x[0]==='t').map(x=>x.slice(2))])],gs=PG.own.filter(x=>x[0]==='g').map(x=>x.slice(2)),ns=PG.own.filter(x=>x[0]==='n').map(x=>x.slice(2)),ps=PG.own.filter(x=>x[0]==='p'&&PKS[x.slice(2)]).map(x=>x.slice(2));
-  const ch=(k,v,lab,sw,on)=>'<button class="cch'+(on?' on':'')+'" data-k="'+k+'" data-v="'+v+'">'+(sw?'<i style="background:'+swatch(sw)+'"></i>':'')+lab+'</button>';
+function paintCos(){const tt=[...new Set([...ROAD.filter(r=>r[1][0]==='t'&&PROF.best>=r[0]).map(r=>r[1].slice(2)),...PG.own.filter(x=>x[0]==='t').map(x=>x.slice(2))])],gs=PG.own.filter(x=>x[0]==='g').map(x=>x.slice(2)),ns=PG.own.filter(x=>x[0]==='n').map(x=>x.slice(2)),ps=PG.own.filter(x=>x[0]==='p'&&PKS[x.slice(2)]).map(x=>x.slice(2));
+  const ch=(k,v,lab,sw,on)=>'<button class="cch'+(on?' on':'')+'" data-k="'+k+'" data-v="'+v+'">'+(sw?(k==='g'?gldIcon(sw,false):'<i style="background:'+swatch(sw)+'"></i>'):'')+lab+'</button>';
   $('cosbar').innerHTML='<div class="cosrow"><span>Titel</span>'+ch('t','','Automatisch',null,!PG.eqT)+tt.map(t=>ch('t',t,t,null,PG.eqT===t)).join('')+'</div>'+
-    '<div class="cosrow"><span>Gleiter</span>'+ch('g','','Wie Oberteil',null,!PG.eqG)+gs.map(g=>ch('g',g,GLD[g]||g,g,PG.eqG===g)).join('')+(gs.length?'':'<small style="opacity:.6">Mehr im Saison-Pass und Shop</small>')+'</div>'+
-    '<div class="cosrow"><span>Namensfarbe</span>'+ch('n','','Weiß',null,!PG.eqN)+ns.map(n=>ch('n',n,NMC[n]||n,n,PG.eqN===n)).join('')+(ns.length?'':'<small style="opacity:.6">Mehr im Saison-Pass und Shop</small>')+'</div>'+
-    '<div class="cosrow"><span>Spitzhacke</span>'+ch('p','','Standard',null,!PG.eqP)+ps.map(p=>ch('p',p,PKS[p],null,PG.eqP===p)).join('')+(ps.length?'':'<small style="opacity:.6">Schwerter und Äxte im Saison-Pass und Shop</small>')+'</div>'}
+    '<div class="cosrow"><span>Gleiter</span>'+ch('g','','Wie Oberteil',null,!PG.eqG)+gs.map(g=>ch('g',g,GLD[g]||g,g,PG.eqG===g)).join('')+(gs.length?'':'<small style="opacity:.6">Mehr auf dem Trophäenpfad und im Shop</small>')+'</div>'+
+    '<div class="cosrow"><span>Namensfarbe</span>'+ch('n','','Weiß',null,!PG.eqN)+ns.map(n=>ch('n',n,NMC[n]||n,n,PG.eqN===n)).join('')+(ns.length?'':'<small style="opacity:.6">Mehr auf dem Trophäenpfad und im Shop</small>')+'</div>'+
+    '<div class="cosrow"><span>Spitzhacke</span>'+ch('p','','Standard',null,!PG.eqP)+ps.map(p=>ch('p',p,PKS[p],null,PG.eqP===p)).join('')+(ps.length?'':'<small style="opacity:.6">Schwerter und Äxte auf dem Trophäenpfad und im Shop</small>')+'</div>'}
 $('cosbar').onclick=e=>{const b=e.target.closest('.cch');if(!b)return;const k=b.dataset.k,v=b.dataset.v;if(k==='t')PG.eqT=v;else if(k==='g')PG.eqG=v;else if(k==='p'){PG.eqP=v;if(net.on&&net.client)netSend({a:'pk',p:v})}else PG.eqN=v;savePG();paintCos();paintProf()};
 // Startseite: „Heute“-Box
-function paintToday(){const fw=PG.fw===dayKey(),dq=PG.dq,dn=dq.filter(q=>q.p>=q.n).length,P=passTier(),qc=qCount(),pc=pCount();
-  $('fwb').hidden=fw;$('today').innerHTML='<div class="tdy'+(fw?' ok':' hot')+'" data-go="play"><span class="ic">'+(fw?'✅':'⭐')+'</span><span class="tx">'+(fw?'Erster Sieg des Tages geholt':'Erster Sieg des Tages: <b>doppelte EP</b>')+'</span></div>'+
+function paintToday(){const fw=PG.fw===dayKey(),dq=PG.dq,dn=dq.filter(q=>q.p>=q.n).length,qc=qCount(),nx=roadNx(PROF.best),rn=rNew();
+  $('fwb').hidden=fw;$('today').innerHTML='<div class="tdy'+(fw?' ok':' hot')+'" data-go="play"><span class="ic">'+(fw?'✅':'⭐')+'</span><span class="tx">'+(fw?'Erster Sieg des Tages geholt':'Erster Sieg des Tages: <b>+100 Münzen</b>')+'</span></div>'+
     '<div class="tdy'+(qc?' hot':'')+'" data-go="ovQuest"><span class="ic">📋</span><span class="tx">Tagesaufgaben '+dn+' / '+dq.length+(qc?' · <b style="color:var(--sun)">'+qc+' abholen!</b>':'')+'<div class="mbar"><i style="width:'+(dq.reduce((a,q)=>a+Math.min(1,q.p/q.n),0)/Math.max(1,dq.length)*100)+'%"></i></div></span></div>'+
-    '<div class="tdy'+(pc?' hot':'')+'" data-go="ovPass"><span class="ic">🎖️</span><span class="tx">Saison-Pass Stufe '+P.t+(pc?' · <b style="color:var(--sun)">'+pc+' Belohnung'+(pc>1?'en':'')+'!</b>':'')+'<div class="mbar"><i style="width:'+(P.t>=40?100:P.rest/P.need*100)+'%"></i></div></span></div>'+
-    (PG.streak>1?'<div class="tdy" data-go="ovQuest"><span class="ic">🔥</span><span class="tx">Login-Serie: '+PG.streak+' Tage · +'+streakBonus()+' % EP</span></div>':'')}
+    '<div class="tdy'+(rn?' hot':'')+'" data-go="ovRoad"><span class="ic">🏆</span><span class="tx">Trophäenpfad'+(rn?' · <b style="color:var(--sun)">'+rn+' neu!</b>':nx?' · noch '+(nx[0]-PROF.best)+' bis '+rName(nx[1]):' abgeschlossen')+'<div class="mbar"><i style="width:'+roadFr(PROF.best)+'%"></i></div></span></div>'+
+    (PG.streak>1?'<div class="tdy" data-go="ovQuest"><span class="ic">🔥</span><span class="tx">Login-Serie: '+PG.streak+' Tage · +'+streakBonus()+' % Münzen</span></div>':'')}
 $('today').onclick=e=>{const d=e.target.closest('.tdy');if(d&&d.dataset.go!=='play')openOv(d.dataset.go)};
-function paintProg(){$('coinv').textContent=PG.coins;const qc=qCount(),pc=pCount(),sd=PG.shopSeen!==dayKey();
+function paintProg(){$('coinv').textContent=PG.coins;const qc=qCount(),pc=rNew(),sd=PG.shopSeen!==dayKey();
   $('qdot').textContent=qc;$('qdot').classList.toggle('on',qc>0||!PG.calCl);if(!qc&&!PG.calCl)$('qdot').textContent='!';$('pdot').textContent=pc;$('pdot').classList.toggle('on',pc>0);$('sdot').textContent='NEU';$('sdot').classList.toggle('on',sd);
-  paintToday();if($('ovQuest').classList.contains('on'))paintQuests();if($('ovPass').classList.contains('on'))paintPass();if($('ovShop').classList.contains('on'))paintShop();if($('ovLocker').classList.contains('on'))paintCos()}
+  paintToday();if($('ovQuest').classList.contains('on'))paintQuests();if($('ovRoad').classList.contains('on')){paintRoad($('road'));paintRhead()}if($('ovShop').classList.contains('on'))paintShop();if($('ovLocker').classList.contains('on'))paintCos()}
 // Login-Kalender
 function showDaily(){if(PG.calCl||!$('menu')||$('menu').hidden||inGame&&!paused)return;const c=CAL[PG.cal-1];
-  $('daybox').innerHTML='<div class="upk">LOGIN-BONUS · TAG '+PG.cal+' VON 7</div><div class="upt"><span class="cn" style="font-size:44px">'+c+'</span></div><div class="upr"><b>'+(PG.streak>1?'🔥 '+PG.streak+' Tage in Folge – +'+streakBonus()+' % EP auf alle Matches heute':'Komm morgen wieder für mehr!')+'</b></div><div id="calmini" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 14px">'+CAL.map((x,i)=>'<div class="cd'+(i+1<PG.cal?' got':i+1===PG.cal?' now':'')+'" style="padding:4px 0;font-size:10px">'+(i+1)+'<b style="font-size:14px">'+x+'</b></div>').join('')+'</div><div class="upb"><button class="big" id="dayok">Abholen</button></div>';
+  $('daybox').innerHTML='<div class="upk">LOGIN-BONUS · TAG '+PG.cal+' VON 7</div><div class="upt"><span class="cn" style="font-size:44px">'+c+'</span></div><div class="upr"><b>'+(PG.streak>1?'🔥 '+PG.streak+' Tage in Folge – +'+streakBonus()+' % Münzen auf alle Matches heute':'Komm morgen wieder für mehr!')+'</b></div><div id="calmini" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 14px">'+CAL.map((x,i)=>'<div class="cd'+(i+1<PG.cal?' got':i+1===PG.cal?' now':'')+'" style="padding:4px 0;font-size:10px">'+(i+1)+'<b style="font-size:14px">'+x+'</b></div>').join('')+'</div><div class="upb"><button class="big" id="dayok">Abholen</button></div>';
   $('ovDay').classList.add('on');$('dayok').onclick=()=>{PG.coins+=c;PG.calCl=true;if(PG.cal===7&&!owns('t:Treue Seele'))PG.own.push('t:Treue Seele');savePG();coinFx();$('ovDay').classList.remove('on');paintProg()}}
 // Belohnungs-Bildschirm nach dem Match
 let endOpen=false;
 function showEnd(E){endOpen=true;const box=$('endbox');
   box.innerHTML='<h3 class="'+(E.won?'':'lo')+'">'+E.head+'</h3><div class="es">'+E.sub+'</div>'+E.lines.map(l=>'<div class="el'+(l.bon?' bon':'')+'"><span>'+l.t+'</span><b class="'+(l.c||'p')+'">'+l.v+'</b></div>').join('')+
     E.qs.map(x=>'<div class="eq'+(x.q.p>=x.q.n?' fin':'')+'"><span>'+QD[x.q.id].ic+' '+QD[x.q.id].t(x.q.n)+(x.q.w?' <small style="opacity:.6">(Woche)</small>':'')+' – '+x.q.p+' / '+x.q.n+'</span><div class="mbar"><i style="width:'+(x.p0/x.q.n*100)+'%" data-w="'+(x.q.p/x.q.n*100)+'"></i></div></div>').join('')+
-    '<div class="ep"><div class="pl">'+E.p1.t+'</div><div class="pw">Saison-Pass'+(E.p1.t>E.p0.t?' · <span style="color:var(--sun)">+'+(E.p1.t-E.p0.t)+' Stufe'+(E.p1.t-E.p0.t>1?'n':'')+'!</span>':'')+'<div class="mbar"><i style="width:'+(E.p1.t>E.p0.t?0:E.p0.rest/E.p0.need*100)+'%" data-w="'+(E.p1.t>=40?100:E.p1.rest/E.p1.need*100)+'"></i></div></div></div>'+
+    '<div class="ep"><div class="pl">'+TRS+'</div><div class="pw">Trophäenpfad'+(E.nr?' · <span style="color:var(--sun)">'+E.nr+' neue Belohnung'+(E.nr>1?'en':'')+'!</span>':'')+'<div class="mbar"><i style="width:'+E.f0+'%" data-w="'+E.f1+'"></i></div><small style="opacity:.75">'+E.nt+'</small></div></div>'+
     '<div class="upb"><button class="big" id="endok">Weiter</button></div>';
   $('ovEnd').classList.add('on');const els=[...box.querySelectorAll('.el,.eq,.ep')];els.forEach((el,i)=>setTimeout(()=>{el.classList.add('in');sfx('pickup',.35);const b=el.querySelector('i[data-w]');if(b)setTimeout(()=>b.style.width=b.dataset.w+'%',120)},300+i*260));
   $('endok').onclick=()=>{endOpen=false;$('ovEnd').classList.remove('on');paintProg();if(UPQ.length&&!$('ovUp').classList.contains('on'))nextUp();else setTimeout(showDaily,300)}}
-function award(o){const rk=isRanked(),bf=!o.br;let tr,xp;
-  if(o.br){const pl=o.place||o.total,eq=o.total>1?1+(pl-1)*9/(o.total-1):1;tr=(eq<=1?30:eq<=2.5?20:eq<=3.5?14:eq<=5.5?8:eq<=7.5?2:-6)+o.elims*2;xp=40+o.elims*30+Math.max(0,o.total-pl)*(o.total<10?16:8)+(pl===1?150:0)}
-  else{tr=o.win?22:-8+o.rp*2;xp=40+o.rp*20+(o.win?120:0)}
+function award(o){const rk=isRanked(),bf=!o.br;let tr;
+  if(o.br){const pl=o.place||o.total,eq=o.total>1?1+(pl-1)*9/(o.total-1):1;tr=(eq<=1?30:eq<=2.5?20:eq<=3.5?14:eq<=5.5?8:eq<=7.5?2:-6)+o.elims*2}
+  else{tr=o.win?22:-8+o.rp*2}
   const cur=bf?PROF.trBF:PROF.trBR;if(tr<0)tr-=Math.floor(cur/250)*2;
-  if(!rk){tr=0;xp=Math.round(xp*.5)}
-  const best0=PROF.best,xp0=PROF.xp;
+  if(!rk)tr=0;
+  const best0=PROF.best;
   if(bf){PROF.trBF=Math.max(0,PROF.trBF+tr);PROF.bestBF=Math.max(PROF.bestBF,PROF.trBF)}else{PROF.trBR=Math.max(0,PROF.trBR+tr);PROF.bestBR=Math.max(PROF.bestBR,PROF.trBR)}
   const d=(bf?PROF.trBF:PROF.trBR)-cur;PROF.tr=PROF.trBR+PROF.trBF;PROF.best=Math.max(PROF.best,PROF.tr);
   PROF.games++;PROF.elims+=o.elims||0;if(o.win||(o.br&&o.place===1))PROF.wins++;
-  pgDay();const won=!!(o.win||(o.br&&o.place===1));o.won=won;const p0=passTier(),xpBase=xp,lines=[{t:'Match',v:'+'+xpBase+' EP'}];
-  if(won&&PG.fw!==dayKey()){PG.fw=dayKey();lines.push({t:'⭐ Erster Sieg des Tages',v:'+'+xpBase+' EP',bon:1});xp+=xpBase}
-  const sb=streakBonus();if(sb){const b=Math.round(xpBase*sb/100);xp+=b;lines.push({t:'🔥 Login-Serie '+PG.streak+' Tage',v:'+'+b+' EP',bon:1})}
-  let co=15+(o.elims||0)*6+(won?50:0)+(o.br?Math.max(0,(o.total||1)-(o.place||1))*2:(o.rp||0)*5);if(!rk)co=Math.round(co*.5);PG.ws=won?PG.ws+1:0;
-  if(PG.ws>1){const b=Math.round(co*Math.min(.5,(PG.ws-1)*.1));co+=b;lines.push({t:'🏅 Siegesserie ×'+PG.ws,v:'+'+b+' Münzen',c:'y',bon:1})}
-  PG.coins+=co;lines.push({t:'Münzen',v:'+'+co,c:'y'});const qs=qProgress(o);
-  PROF.xp+=xp;PG.pxp+=xp;const ups=[];while(PROF.xp>=xpNeed(PROF.lv)){PROF.xp-=xpNeed(PROF.lv);PROF.lv++;ups.push(PROF.lv)}saveProf();savePG();msReset();
-  $('gain').innerHTML='<span class="gx">+'+xp+' EP</span>'+(rk?'<span class="gt'+(d<0?' neg':'')+'">'+TRS+(d>=0?'+':'')+d+' <small>'+(bf?'Boxfight':'BR')+'</small></span>':'<span class="gt">Testspiel</span>');
-  $('xpf').style.transition='none';$('xpf').style.width=(ups.length?0:Math.min(100,xp0/xpNeed(PROF.lv)*100))+'%';void $('xpf').offsetWidth;$('xpf').style.transition='';setTimeout(paintProf,60);
-  for(const l of ups)UPQ.push({k:'lv',l,s:LVSKIN[l]});for(const r of ROAD)if(r[0]>best0&&r[0]<=PROF.best)UPQ.push({k:'road',r});if(net.client)netSend({a:'pr',br:PROF.trBR,bf:PROF.trBF});
-  if(rk&&d)lines.splice(1,0,{t:'Trophäen ('+(bf?'Boxfight':'Battle Royale')+')',v:(d>0?'+':'')+d,c:d<0?'':'y'});
+  pgDay();const won=!!(o.win||(o.br&&o.place===1));o.won=won;const f0=roadFr(best0),lines=[];
+  let co=15+(o.elims||0)*6+(won?50:0)+(o.br?Math.max(0,(o.total||1)-(o.place||1))*2:(o.rp||0)*5);if(!rk)co=Math.round(co*.5);const base=co;lines.push({t:'Münzen',v:'+'+base,c:'y'});
+  if(won&&PG.fw!==dayKey()){PG.fw=dayKey();co+=100;lines.push({t:'⭐ Erster Sieg des Tages',v:'+100',c:'y',bon:1})}
+  const sb=streakBonus();if(sb){const b=Math.round(base*sb/100);co+=b;lines.push({t:'🔥 Login-Serie '+PG.streak+' Tage',v:'+'+b,c:'y',bon:1})}
+  PG.ws=won?PG.ws+1:0;if(PG.ws>1){const b=Math.round(base*Math.min(.5,(PG.ws-1)*.1));co+=b;lines.push({t:'🏅 Siegesserie ×'+PG.ws,v:'+'+b,c:'y',bon:1})}
+  PG.coins+=co;const qs=qProgress(o);saveProf();savePG();msReset();
+  $('gain').innerHTML='<span class="gx"><span class="cn">+'+co+'</span></span>'+(rk?'<span class="gt'+(d<0?' neg':'')+'">'+TRS+(d>=0?'+':'')+d+' <small>'+(bf?'Boxfight':'BR')+'</small></span>':'<span class="gt">Testspiel</span>');
+  setTimeout(paintProf,60);const nNew=ROAD.filter(r=>r[0]>best0&&r[0]<=PROF.best).length;roadSync(true);if(net.client)netSend({a:'pr',br:PROF.trBR,bf:PROF.trBF});
+  if(rk&&d)lines.unshift({t:'Trophäen ('+(bf?'Boxfight':'Battle Royale')+')',v:(d>0?'+':'')+d,c:d<0?'':'y'});
   const head=o.br?(won?'Sieg!':'Platz #'+(o.place||o.total)):(won?'Sieg!':'Niederlage'),sub=o.br?(zw?'Zonenkrieg · ':'')+'von '+o.total+(isDuo()?' Teams':'')+' · '+(o.elims||0)+' Elims':(o.rp||0)+' Runden gewonnen'+(rk?'':' · Testspiel');
-  setTimeout(()=>{paintProg();showEnd({won,head,sub,lines,qs,p0,p1:passTier()})},700)}
+  setTimeout(()=>{paintProg();showEnd({won,head,sub,lines,qs,nr:nNew,f0:nNew?0:f0,f1:roadFr(PROF.best),nt:(()=>{const nx=roadNx(PROF.best);return nx?'Noch '+(nx[0]-PROF.best)+' Trophäen bis '+rName(nx[1]):'Alle Belohnungen freigeschaltet'})()})},700)}
 {const _ss=skinSave;skinSave=function(){_ss();paintLocker();$('hskin').textContent=SKV[SKIN.v]}}
 if(!skinOpen(SKIN.v)||!skAvail(SKIN.v)){SKIN.v=0;try{localStorage.setItem('bfa_skin',skinStr(SKIN))}catch(e){}Object.assign(PLOOK,skinLook(SKIN));setLook(player,-1);skPrevBuild()}
 $('skrand').onclick=()=>{const ok=SKV.map((_,i)=>i).filter(i=>skAvail(i)&&skinOpen(i));SKIN.v=ok[Math.floor(Math.random()*ok.length)];SKIN.c=SKP.map(p=>p[Math.floor(Math.random()*p.length)]);skinSave()};
