@@ -453,6 +453,31 @@ body:has(.hov.pg.on) #hplay{visibility:hidden}
 .wf-unl{position:absolute;left:50%;top:-17px;transform:translateX(-50%);background:var(--coral);color:#fff;font:16px 'Lilita One',sans-serif;padding:4px 16px;border-radius:10px;white-space:nowrap;box-shadow:0 3px 0 #b8342a;animation:wfunl .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes wfunl{from{transform:translateX(-50%) scale(.3);opacity:0}}
 @media(max-width:700px){.wf-t{font-size:84px}}
+
+/* Ergebnis-Animation: Titel oben, Karte unten – die Mitte bleibt frei zum Zuschauen */
+#wfx{justify-content:space-between;padding:9vh 0 124px;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 30%,transparent 62%,rgba(0,0,0,.5))}
+#wfx.win{background:radial-gradient(circle at 50% 20%,rgba(255,210,63,.2),transparent 45%),linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 62%,rgba(0,0,0,.5))}
+#wfx .wf-rays{top:20%}.wf-head{position:relative;text-align:center}
+#wfx.lose .wf-t{color:#fff;text-shadow:0 7px 0 #b8342a,0 14px 40px rgba(0,0,0,.55);font-size:96px}
+#wfx .wf-card{margin-top:0;animation-delay:.7s}
+.wf-pw{display:flex;align-items:center;gap:10px}
+.wf-pl{font:22px 'Lilita One',sans-serif;color:rgba(255,255,255,.45);width:12px;text-align:center}
+.wf-pwt{position:relative;flex:1;height:26px;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 2px 5px rgba(0,0,0,.6);overflow:hidden}
+.wf-pwt i{position:absolute;top:0;bottom:0;width:0}
+.wf-pos{left:50%;border-radius:0 14px 14px 0;background:linear-gradient(90deg,#4ade80,#ffd23f);box-shadow:0 0 18px rgba(255,210,63,.6)}
+.wf-neg{right:50%;border-radius:14px 0 0 14px;background:linear-gradient(270deg,#ff8a7a,#e0342a);box-shadow:0 0 18px rgba(255,80,60,.55)}
+.wf-z{position:absolute;left:50%;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:#fff;border-radius:2px;box-shadow:0 0 6px rgba(0,0,0,.6)}
+.wf-dv{min-width:84px;text-align:right;font:40px/1 'Lilita One',sans-serif;color:#c9d1d9;display:inline-block}
+.wf-dv.p{color:#ffd23f;text-shadow:0 0 14px rgba(255,210,63,.45)}.wf-dv.n{color:#ff6b5a;text-shadow:0 0 14px rgba(255,80,60,.4)}
+.wf-dv.bump{animation:wfbump .3s}
+#wfx .wf-ps{margin:12px 0 10px}
+#wfx .wf-top{gap:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
+#wfx .wf-cnt{font-size:26px}#wfx .wf-cnt .tri{width:22px;height:22px}
+#wfx .wf-bar{flex:1;height:10px;margin:0}
+#wfx .wf-goal{gap:6px}#wfx .wf-goal small{font-size:14px}#wfx .wf-goal .gi{width:38px;height:38px;border-radius:9px}
+#wfx .wf-goal .gi .gli{width:34px;height:21px}#wfx .wf-goal .gi .pki{width:30px;height:30px}#wfx .wf-goal .gi .bnm{font-size:18px}#wfx .wf-goal .gi .btt{font-size:7px;padding:1px 3px}
+.el.eqs span{opacity:.85}.el.eqs b{font-size:12px;opacity:.75}
+@media(max-height:720px){#wfx{padding:5vh 0 110px}#wfx .wf-t{font-size:80px}}
 </style>
 </head>
 <body>
@@ -1726,6 +1751,8 @@ const SFX={
   chest:v=>{CHIME([784,988,1175,1568],v*.1,.07,'sine');noise(.5,5000,v*.05,{ty:'highpass',a:.15})},
   storm:v=>{noise(1.2,260,v*.55,{br:true,f1:90,a:.1});tone(80,50,1,v*.15,'sawtooth',{a:.1})},
   win:v=>{[523,659,784,1047].forEach((f,i)=>tone(f,f,.38,v*.06,'triangle',{d:i*.11,a:.01}));tone(1047,1047,.9,v*.045,'sine',{d:.46,a:.02});tone(1568,1568,.7,v*.02,'sine',{d:.5,a:.02})},
+  lose:v=>{[392,330,262].forEach((f,i)=>tone(f,f*.98,.34,v*.05,'triangle',{d:i*.16,a:.01}))},
+  tdrop:v=>{tone(520,300,.2,v*.05,'triangle',{a:.005})},
   tpush:v=>{tone(880,1320,.12,v*.05,'triangle',{a:.005});tone(1320,1320,.16,v*.03,'sine',{d:.06,a:.01})},
   elim:v=>{CHIME([523,659,784],v*.15,.09);tone(1568,1568,.3,v*.05,'sine',{d:.18})}};
 function sfx(n,v=1,pos){const p=pos||_vp;_vp=null;v*=.5*opts.vol;const f=SFX[n];if(!AC||!SFXB||v<=.01||!f)return;
@@ -1973,14 +2000,14 @@ function die(t,src){if(!t.alive)return;
   feed(killText(src,t));
   if(isDuo()){if(!ents.some(e=>e.alive&&!e.down&&e.team===t.team))for(const m of ents)if(m.alive&&m.down&&m.team===t.team){m.down=false;m.alive=false;m.model.visible=false;m.healT=0;dropLoot(m);if(src&&src!==m)src.elims++;feed(killText(src,m))}
     const at=new Set(ents.filter(e=>e.alive).map(e=>e.team)),my=ents.some(e=>e.alive&&e.team===player.team),NT=nTeams();
-    if(t.team===player.team){if(!my){brPlace=at.size+1;showMsg('Team ausgeschaltet',`Platz #${brPlace} von ${NT} Teams · ${player.elims} Elims`);msgT=0;state='end';stateT=4}
+    if(t.team===player.team){if(!my){brPlace=at.size+1;msgT=0;state='end';spec=src&&src.alive&&!mate(src,player)?src:null;resFx({br:true,place:brPlace,total:NT,elims:player.elims},(src&&src!==t&&src!==player?'Ausgeschaltet von '+NM(src):'Vom Sturm erwischt')+' · '+player.elims+' Elims',false);stateT=endHold()}
       else if(t===player){showMsg('Ausgeschaltet','Dein Partner kämpft weiter – du schaust zu');msgT=3.5}else toast('Dein Partner wurde ausgeschaltet')}
-    else{if(src===player){sfx('elim');toast(t.name+' eliminiert')}if(my&&at.size===1){brPlace=1;showMsg('Sieg!',`Euer Team hat gewonnen · ${player.elims} Elims`);msgT=0;state='end';winFx({br:true,place:1,total:nTeams(),elims:player.elims},`Euer Team hat gewonnen · ${player.elims} Elims`);stateT=Math.max(4.5,(wfx.dur||0)/1000+1.2)}}
+    else{if(src===player){sfx('elim');toast(t.name+' eliminiert')}if(my&&at.size===1){brPlace=1;showMsg('Sieg!',`Euer Team hat gewonnen · ${player.elims} Elims`);msgT=0;state='end';winFx({br:true,place:1,total:nTeams(),elims:player.elims},`Euer Team hat gewonnen · ${player.elims} Elims`);stateT=endHold()}}
     return}
   const alive=ents.filter(e=>e.alive).length;
-  if(t===player){brPlace=alive+1;showMsg('Ausgeschaltet',`Platz #${brPlace} von ${ents.length} · ${player.elims} Elims`);msgT=0;state='end';stateT=4}
+  if(t===player){brPlace=alive+1;msgT=0;state='end';spec=src&&src!==player&&src.alive?src:null;resFx({br:true,place:brPlace,total:nTeams(),elims:player.elims},(src&&src!==t&&src!==player?'Ausgeschaltet von '+NM(src):'Vom Sturm erwischt')+' · '+player.elims+' Elims',false);stateT=endHold()}
   else{if(src===player){sfx('elim');toast(t.name+' eliminiert')}
-    if(player.alive&&alive===1){brPlace=1;showMsg('Sieg!',`Letzter Überlebender · ${player.elims} Elims`);msgT=0;state='end';winFx({br:true,place:1,total:nTeams(),elims:player.elims},`Letzter Überlebender · ${player.elims} Elims`);stateT=Math.max(4.5,(wfx.dur||0)/1000+1.2)}}}
+    if(player.alive&&alive===1){brPlace=1;showMsg('Sieg!',`Letzter Überlebender · ${player.elims} Elims`);msgT=0;state='end';winFx({br:true,place:1,total:nTeams(),elims:player.elims},`Letzter Überlebender · ${player.elims} Elims`);stateT=endHold()}}}
 let _hsT=-9;function healSfx(e){if(e===player){sfx('heal',1);return}const d=e.pos.distanceTo(player.pos);if(d>30||now-_hsT<1.5)return;_hsT=now;sfx('heal',(1-d/30)*.35)}
 const canUse=(e,it)=>{const c=CONS[it.id];return c.sh?e.sh<c.max:e.hp<c.max};
 function useTick(e,dt){const it=cur(e),c=CONS[it.id];if(!c||!canUse(e,it)){e.healT=0;return false}
@@ -2019,23 +2046,32 @@ let esens=0;try{sens=+localStorage.getItem('bfa_sens')||1;esens=+localStorage.ge
 if(!DIFF[diff])diff='schwer';
 const wfx={on:false,T:[],raf:0};
 function wfxReset(){wfx.T.forEach(clearTimeout);wfx.T=[];cancelAnimationFrame(wfx.raf);wfx.on=false;const el=$('wfx');if(el){el.hidden=true;el.className='';el.innerHTML=''}}
-function winFx(o,sub){if(wfx.on)return;wfx.on=true;const c=trCalc(o),el=$('wfx'),T=(f,ms)=>wfx.T.push(setTimeout(f,ms));$('msg').textContent='';
-  let conf='';const CC=['#ffd23f','#ff5d4a','#4ade80','#3f9dff','#bc5af2','#fff'];for(let i=0;i<46;i++)conf+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+CC[i%6]+';animation-duration:'+(2.4+Math.random()*2.2).toFixed(2)+'s;animation-delay:'+(Math.random()*1.4).toFixed(2)+'s;transform:rotate('+(Math.random()*360|0)+'deg)"></i>';
-  el.innerHTML='<div class="wf-rays"></div><div class="wf-conf">'+conf+'</div><div class="wf-t">SIEG!</div><div class="wf-sub">'+(sub||'')+'</div>'+
-    (c.rk&&c.P.length?'<div class="wf-card"><div class="wf-top"><span class="wf-cnt">'+TRS+'<b id="wfn">'+PROF.tr+'</b></span><span class="wf-goal" id="wfg"></span></div><div class="wf-bar"><i id="wfb"></i></div><div class="wf-ps" id="wfp"></div></div>':'<div class="wf-card wf-tst">Testspiel – keine Trophäen</div>');
-  el.hidden=false;el.className='';requestAnimationFrame(()=>el.classList.add('in'));sfx('win');
-  if(!c.rk||!c.P.length)return;
-  let val=PROF.tr,gl=-1;const best=PROF.best;
+function winFx(o,sub){return resFx(o,sub,true)}
+function resFx(o,sub,win){if(wfx.on)return;wfx.on=true;const c=trCalc(o),el=$('wfx'),T=(f,ms)=>wfx.T.push(setTimeout(f,ms));$('msg').textContent='';
+  const pl=o.place||0,ttl=win?'SIEG!':o.br?'PLATZ #'+pl:'NIEDERLAGE';let conf='';
+  if(win){const CC=['#ffd23f','#ff5d4a','#4ade80','#3f9dff','#bc5af2','#fff'];for(let i=0;i<46;i++)conf+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+CC[i%6]+';animation-duration:'+(2.4+Math.random()*2.2).toFixed(2)+'s;animation-delay:'+(Math.random()*1.4).toFixed(2)+'s;transform:rotate('+(Math.random()*360|0)+'deg)"></i>'}
+  const tot=c.P.reduce((a,p)=>a+Math.abs(p.v),0),S=Math.max(30,tot);
+  el.innerHTML=(win?'<div class="wf-rays"></div><div class="wf-conf">'+conf+'</div>':'')+'<div class="wf-head"><div class="wf-t">'+ttl+'</div><div class="wf-sub">'+(sub||'')+'</div></div>'+
+    (c.rk&&c.P.length?'<div class="wf-card"><div class="wf-pw"><span class="wf-pl">−</span><div class="wf-pwt"><i class="wf-neg" id="wfneg"></i><i class="wf-pos" id="wfpos"></i><span class="wf-z"></span></div><span class="wf-pl">+</span><b class="wf-dv" id="wfdv">0</b></div>'+
+      '<div class="wf-ps" id="wfp"></div><div class="wf-top"><span class="wf-cnt">'+TRS+'<b id="wfn">'+PROF.tr+'</b></span><div class="wf-bar"><i id="wfb"></i></div><span class="wf-goal" id="wfg"></span></div></div>'
+     :'<div class="wf-card wf-tst">Testspiel – keine Trophäen</div>');
+  el.hidden=false;el.className=win?'win':'lose';requestAnimationFrame(()=>el.classList.add('in'));sfx(win?'win':'lose');
+  const fin=d=>{wfx.dur=d;if(net.on&&!win)T(()=>{el.classList.remove('in');T(()=>{el.hidden=true},450)},d+2600)};
+  if(!c.rk||!c.P.length){fin(2600);return}
+  let val=PROF.tr,dv=0,gl=-1;const best=PROF.best;
   const goal=v=>{const nx=ROAD.find(r=>r[0]>v);let a=0;for(const r of ROAD)if(r[0]<=v)a=r[0];return{nx,a}};
-  const draw=()=>{const g=goal(val);$('wfn').textContent=val;if(!g.nx){$('wfb').style.width='100%';$('wfg').innerHTML='<small>Pfad abgeschlossen</small>';return}
+  const draw=()=>{$('wfn').textContent=val;const g=goal(val);
+    $('wfpos').style.width=Math.max(0,dv)/S*50+'%';$('wfneg').style.width=Math.max(0,-dv)/S*50+'%';const D=$('wfdv');D.textContent=(dv>0?'+':dv<0?'−':'±')+Math.abs(dv);D.className='wf-dv'+(dv>0?' p':dv<0?' n':'');
+    if(!g.nx){$('wfb').style.width='100%';$('wfg').innerHTML='<small>Pfad abgeschlossen</small>';return}
     $('wfb').style.width=Math.min(100,(val-g.a)/(g.nx[0]-g.a)*100)+'%';
-    if(gl!==g.nx[0]){if(gl>=0&&gl<=val){const u=document.createElement('div');u.className='wf-unl';u.textContent=gl>best?'Belohnung freigeschaltet!':'Ziel erreicht!';$('wfb').parentNode.parentNode.appendChild(u);T(()=>u.remove(),1600);if(gl>best)sfx('chest',.8)}
-      gl=g.nx[0];$('wfg').innerHTML='<span>Nächstes Ziel<small>'+TRS+g.nx[0]+' · '+rName(g.nx[1])+'</small></span><span class="gi">'+cosIcon(g.nx[1],false)+'</span>'}};
-  draw();let t0=1500;
-  c.P.forEach(p=>{T(()=>{const d=document.createElement('div');d.className='wf-p'+(p.v<0?' neg':'');d.innerHTML='<b>'+(p.v>0?'+':'')+p.v+'</b>'+p.t;$('wfp').appendChild(d);sfx('tpush',.9);
-      const from=val,to=Math.max(0,val+p.v),st=performance.now(),dur=Math.min(1100,260+Math.abs(p.v)*28);$('wfn').parentNode.classList.remove('bump');void $('wfn').offsetWidth;$('wfn').parentNode.classList.add('bump');
-      const step=()=>{const k=Math.min(1,(performance.now()-st)/dur),e=1-Math.pow(1-k,3);val=Math.round(from+(to-from)*e);draw();if(k<1)wfx.raf=requestAnimationFrame(step)};step()},t0);t0+=Math.min(1100,260+Math.abs(p.v)*28)+450});
-  wfx.dur=t0+900}
+    if(gl!==g.nx[0]){if(gl>=0&&gl<=val){const u=document.createElement('div');u.className='wf-unl';u.textContent=gl>best?'Belohnung freigeschaltet!':'Ziel erreicht!';$('wfb').closest('.wf-card').appendChild(u);T(()=>u.remove(),1600);if(gl>best)sfx('chest',.8)}
+      gl=g.nx[0];$('wfg').innerHTML='<small>'+TRS+g.nx[0]+'</small><span class="gi">'+cosIcon(g.nx[1],false)+'</span>'}};
+  draw();let t0=1300;
+  c.P.forEach(p=>{const dur=Math.min(1100,260+Math.abs(p.v)*28);T(()=>{const d=document.createElement('div');d.className='wf-p'+(p.v<0?' neg':'');d.innerHTML='<b>'+(p.v>0?'+':'−')+Math.abs(p.v)+'</b>'+p.t;$('wfp').appendChild(d);sfx(p.v<0?'tdrop':'tpush',.9);
+      const f0=val,f1=Math.max(0,val+p.v),d0=dv,d1=dv+p.v,st=performance.now();$('wfdv').classList.remove('bump');void $('wfdv').offsetWidth;$('wfdv').classList.add('bump');
+      const step=()=>{const k=Math.min(1,(performance.now()-st)/dur),e=1-Math.pow(1-k,3);val=Math.round(f0+(f1-f0)*e);dv=Math.round(d0+(d1-d0)*e);draw();if(k<1)wfx.raf=requestAnimationFrame(step)};step()},t0);t0+=dur+450});
+  fin(t0+900)}
+const endHold=()=>Math.max(4,(wfx.dur||0)/1000+1.4);
 function showMsg(a,b){$('msg').innerHTML='';$('msg').append(a);if(b){const s=document.createElement('small');s.textContent=b;$('msg').append(s)}}
 function flashMsg(a,b,t){showMsg(a,b);msgT=t}
 function clearBuilds(all){net.mute=true;for(const p of[...pieces.values()])if(all||p.owner!==WORLD)destroyPiece(p,true);net.mute=false}
@@ -2418,14 +2454,14 @@ function showDaily(){if(PG.calCl||!$('menu')||$('menu').hidden||inGame&&!paused)
 let endOpen=false;
 function showEnd(E){endOpen=true;const box=$('endbox');
   box.innerHTML='<h3 class="'+(E.won?'':'lo')+'">'+E.head+'</h3><div class="es">'+E.sub+'</div>'+E.lines.map(l=>'<div class="el'+(l.bon?' bon':'')+'"><span>'+l.t+'</span><b class="'+(l.c||'p')+'">'+l.v+'</b></div>').join('')+
-    E.qs.map(x=>'<div class="eq'+(x.q.p>=x.q.n?' fin':'')+'"><span>'+QD[x.q.id].ic+' '+QD[x.q.id].t(x.q.n)+(x.q.w?' <small style="opacity:.6">(Woche)</small>':'')+' – '+x.q.p+' / '+x.q.n+'</span><div class="mbar"><i style="width:'+(x.p0/x.q.n*100)+'%" data-w="'+(x.q.p/x.q.n*100)+'"></i></div></div>').join('')+
+    ((()=>{const f=E.qs.filter(x=>x.q.p>=x.q.n&&x.p0<x.q.n).length;return f?'<div class="el eqs"><span>📋 '+f+(f>1?' Aufgaben':' Aufgabe')+' erledigt</span><b class="p">im Tab Aufgaben abholen</b></div>':''})())+
     '<div class="ep"><div class="pl">'+TRS+'</div><div class="pw">Trophäenpfad'+(E.nr?' · <span style="color:var(--sun)">'+E.nr+' neue Belohnung'+(E.nr>1?'en':'')+' zum Abholen!</span>':'')+'<div class="mbar"><i style="width:'+E.f0+'%" data-w="'+E.f1+'"></i></div><small style="opacity:.75">'+E.nt+'</small></div></div>'+
     '<div class="upb"><button class="big" id="endok">Weiter</button></div>';
   $('ovEnd').classList.add('on');const els=[...box.querySelectorAll('.el,.eq,.ep')];els.forEach((el,i)=>setTimeout(()=>{el.classList.add('in');sfx('pickup',.35);const b=el.querySelector('i[data-w]');if(b)setTimeout(()=>b.style.width=b.dataset.w+'%',120)},300+i*260));
   $('endok').onclick=()=>{endOpen=false;$('ovEnd').classList.remove('on');paintProg();if(UPQ.length&&!$('ovUp').classList.contains('on'))nextUp();else setTimeout(showDaily,300)}}
 function trCalc(o){const rk=isRanked(),bf=!o.br,K=bf?'BF':zw?'ZW':'BR',P=[];
   if(o.br){const pl=o.place||o.total,eq=o.total>1?1+(pl-1)*9/(o.total-1):1;P.push({t:pl===1?'Sieg':'Platz '+pl,v:eq<=1?30:eq<=2.5?20:eq<=3.5?14:eq<=5.5?8:eq<=7.5?2:-6});if(o.elims)P.push({t:o.elims+(o.elims>1?' Eliminierungen':' Eliminierung'),v:o.elims*2})}
-  else if(o.win)P.push({t:'Sieg',v:22});else{P.push({t:'Niederlage',v:-8});if(o.rp)P.push({t:o.rp+' Runden',v:o.rp*2})}
+  else if(o.win)P.push({t:'Sieg',v:22});else{P.push({t:'Niederlage',v:-8});if(o.rp)P.push({t:o.rp+(o.rp>1?' gewonnene Runden':' gewonnene Runde'),v:o.rp*2})}
   let tr=P.reduce((a,p)=>a+p.v,0);const cur=PROF['tr'+K];if(tr<0){const pen=Math.floor(cur/250)*2;if(pen){tr-=pen;P.push({t:'Liga-Abzug',v:-pen})}}
   if(!rk){tr=0;P.length=0}return{K,tr,P,rk}}
 function award(o){const c=trCalc(o),rk=c.rk,bf=!o.br,K=c.K,tr=c.tr;
@@ -2760,7 +2796,7 @@ function update(dt){
   else if(state==='end'){stateT-=dt;if(stateT<=0){
     if(net.host){netEndState();return}
     if(gm==='br'){finishBR();return}
-    if(score.p>=WIN&&!wfx.on){winFx({br:false,win:true,rp:score.p,elims:score.p},'Match gewonnen · '+score.p+' : '+score.b);stateT=(wfx.dur||0)/1000+1.2;return}
+    if((score.p>=WIN||score.b>=WIN)&&!wfx.on){const w=score.p>=WIN;resFx({br:false,win:w,rp:score.p,elims:score.p},(w?'Match gewonnen':'Match verloren')+' · '+score.p+' : '+score.b,w);stateT=endHold()-1;return}
     if(score.p>=WIN||score.b>=WIN){award({br:false,win:score.p>=WIN,rp:score.p,elims:score.p});inGame=false;pause();$('play').textContent='Nochmal spielen';$('newm').hidden=true;$('res').textContent=score.p>=WIN?`Sieg! ${score.p} : ${score.b}`:`Niederlage ${score.p} : ${score.b}`;$('msg').textContent='';$('hud').hidden=true;return}
     round++;resetRound()}}
   if(msgT>0){msgT-=dt;if(msgT<=0&&state==='play')$('msg').textContent=''}
@@ -2882,7 +2918,7 @@ function netPuppet(n){let e=net.pup.get(n);if(!e){e=makeEnt('',PLOOK);xEnts.push
 function killText(s,t){if(s&&s!==t){if(s===player)return`Du hast ${NM(t)} eliminiert`;if(t===player)return`${NM(s)} hat dich eliminiert`;return`${NM(s)} hat ${NM(t)} eliminiert`}
   return t===player?'Du wurdest vom Sturm erwischt':`${t.name} wurde vom Sturm erwischt`}
 function dropWorld(o,at,spread,by){if(by===player)player._drop={x:at.x,z:at.z,t:now};if(net.client){netSend({a:'drop',o,p:r3(at)});return}const n=spawnItem(o,at,spread);if(by){n.by=by;n.byT=now}}
-function camEnt(){if(!(net.on||duo)||!inGame||player.alive&&player.active)return player;if(duo){const m=ents.find(e=>e.alive&&mate(e,player));if(m)return m}
+function camEnt(){if(!(net.on||duo||spec&&state==='end')||!inGame||player.alive&&player.active)return player;if(duo){const m=ents.find(e=>e.alive&&mate(e,player));if(m)return m}
   if(!spec||!spec.alive||!ents.includes(spec)||spec===player)spec=ents.find(e=>e.alive&&e!==player)||null;return spec||player}
 function netSetWeapon(e,id){if(id==='pick'){e.si=-1;return}if(!e._wi||e._wi.id!==id)e._wi={id,r:2,mag:1,n:1};e.inv[0]=e._wi;e.si=0}
 function netHitFx(t,dmg,hd,pt){if(t.prot>0){popup('Geschützt',pt,'prot');sfx('prot');return}
@@ -2900,7 +2936,7 @@ function netSnap(){const E=[];
   net.ev=[];return s}
 function netLobby(){if(net.host)hostAll({t:'lobby',h:net.name,hs:skinStr(SKIN),pp:[...net.peers.values()].map(p=>({n:p.name,s:p.ent.sk||'',id:p.ent.nid})),l:[...net.peers.values()].map(p=>p.name),gm,du:duo?1:0,rk:ranked?1:0,d:diff,ig:inGame?1:0})}
 function dieLocalDuo(t,s,pl){feed(killText(s,t));const NT=nTeams();
-  if(t===player){if(pl){brPlace=pl;showMsg('Team ausgeschaltet',`Platz #${pl} von ${NT} Teams · ${player.elims} Elims`);msgT=4}else{showMsg('Ausgeschaltet','Dein Partner kämpft weiter – du schaust zu');msgT=3.5}}
+  if(t===player){if(pl){brPlace=pl;msgT=0;resFx({br:true,place:pl,total:NT,elims:player.elims},'Euer Team ist raus · '+player.elims+' Elims',false)}else{showMsg('Ausgeschaltet','Dein Partner kämpft weiter – du schaust zu');msgT=3.5}}
   else if(mate(t,player)){if(pl){brPlace=pl;if(!player.alive){showMsg('Team ausgeschaltet',`Platz #${pl} von ${NT} Teams`);msgT=4}}else toast('Dein Partner ist raus')}
   else if(s===player){sfx('elim');toast(t.name+' eliminiert')}}
 function teamWin(){const at=new Set(ents.filter(e=>e.alive).map(e=>e.team));if(at.size>1||state!=='play')return;
@@ -2910,7 +2946,7 @@ function winLocal(w,tm){if(tm&&isDuo()){if(w&&(w===player||mate(w,player))){brPl
   if(w===player){brPlace=1;showMsg('Sieg!',`Letzter Überlebender · ${player.elims} Elims`);winFx({br:true,place:1,total:nTeams(),elims:player.elims},`Letzter Überlebender · ${player.elims} Elims`)}
   else showMsg(w?w.name+' gewinnt!':'Niemand hat überlebt',brPlace?`Du bist Platz #${brPlace}`:'');msgT=0}
 function dieLocalBR(t,s,pl){feed(killText(s,t));
-  if(t===player){brPlace=pl;showMsg('Ausgeschaltet',`Platz #${pl} von ${ents.length} · ${player.elims} Elims · du schaust jetzt zu`);msgT=4;spec=s}
+  if(t===player){brPlace=pl;msgT=0;spec=s;resFx({br:true,place:pl,total:nTeams(),elims:player.elims},(s&&s!==player?'Ausgeschaltet von '+NM(s):'Vom Sturm erwischt')+' · '+player.elims+' Elims · du schaust jetzt zu',false)}
   else if(s===player){sfx('elim');toast(t.name+' eliminiert')}}
 function roundTeamOut(t){if(ents.some(e=>e.alive&&e.team===t.team))return false;const mine=t.team===player.team;if(mine)score.b++;else score.p++;
   if(mine)showMsg('Runde verloren','Das gegnerische Team holt die Runde');else{sfx('elim');showMsg('Runde gewonnen!','Euer Team holt die Runde')}msgT=0;state='end';stateT=2.8;return true}
