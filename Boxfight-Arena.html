@@ -460,14 +460,14 @@ body:has(.hov.pg.on) #hplay{visibility:hidden}
 #wfx .wf-rays{top:20%}.wf-head{position:relative;text-align:center}
 #wfx.lose .wf-t{color:#fff;text-shadow:0 7px 0 #b8342a,0 14px 40px rgba(0,0,0,.55);font-size:96px}
 #wfx .wf-card{margin-top:0;animation-delay:.7s}
-.wf-pw{display:flex;align-items:center;gap:10px}
+.wf-pw{display:flex;align-items:baseline;justify-content:center;gap:10px}.wf-pw small{font:18px 'Lilita One',sans-serif;color:rgba(255,255,255,.6)}
 .wf-pl{font:22px 'Lilita One',sans-serif;color:rgba(255,255,255,.45);width:12px;text-align:center}
 .wf-pwt{position:relative;flex:1;height:26px;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 2px 5px rgba(0,0,0,.6);overflow:hidden}
 .wf-pwt i{position:absolute;top:0;bottom:0;width:0}
 .wf-pos{left:50%;border-radius:0 14px 14px 0;background:linear-gradient(90deg,#4ade80,#ffd23f);box-shadow:0 0 18px rgba(255,210,63,.6)}
 .wf-neg{right:50%;border-radius:14px 0 0 14px;background:linear-gradient(270deg,#ff8a7a,#e0342a);box-shadow:0 0 18px rgba(255,80,60,.55)}
 .wf-z{position:absolute;left:50%;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;background:#fff;border-radius:2px;box-shadow:0 0 6px rgba(0,0,0,.6)}
-.wf-dv{min-width:84px;text-align:right;font:40px/1 'Lilita One',sans-serif;color:#c9d1d9;display:inline-block}
+.wf-dv{font:56px/1 'Lilita One',sans-serif;color:#c9d1d9;display:inline-block}
 .wf-dv.p{color:#ffd23f;text-shadow:0 0 14px rgba(255,210,63,.45)}.wf-dv.n{color:#ff6b5a;text-shadow:0 0 14px rgba(255,80,60,.4)}
 .wf-dv.bump{animation:wfbump .3s}
 #wfx .wf-ps{margin:12px 0 10px}
@@ -2052,16 +2052,16 @@ function resFx(o,sub,win){if(wfx.on)return;wfx.on=true;const c=trCalc(o),el=$('w
   if(win){const CC=['#ffd23f','#ff5d4a','#4ade80','#3f9dff','#bc5af2','#fff'];for(let i=0;i<46;i++)conf+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+CC[i%6]+';animation-duration:'+(2.4+Math.random()*2.2).toFixed(2)+'s;animation-delay:'+(Math.random()*1.4).toFixed(2)+'s;transform:rotate('+(Math.random()*360|0)+'deg)"></i>'}
   const tot=c.P.reduce((a,p)=>a+Math.abs(p.v),0),S=Math.max(30,tot);
   el.innerHTML=(win?'<div class="wf-rays"></div><div class="wf-conf">'+conf+'</div>':'')+'<div class="wf-head"><div class="wf-t">'+ttl+'</div><div class="wf-sub">'+(sub||'')+'</div></div>'+
-    (c.rk&&c.P.length?'<div class="wf-card"><div class="wf-pw"><span class="wf-pl">−</span><div class="wf-pwt"><i class="wf-neg" id="wfneg"></i><i class="wf-pos" id="wfpos"></i><span class="wf-z"></span></div><span class="wf-pl">+</span><b class="wf-dv" id="wfdv">0</b></div>'+
+    (c.rk&&c.P.length?'<div class="wf-card"><div class="wf-pw"><b class="wf-dv" id="wfdv">0</b><small>Trophäen</small></div>'+
       '<div class="wf-ps" id="wfp"></div><div class="wf-top"><span class="wf-cnt">'+TRS+'<b id="wfn">'+PROF.tr+'</b></span><div class="wf-bar"><i id="wfb"></i></div><span class="wf-goal" id="wfg"></span></div></div>'
      :'<div class="wf-card wf-tst">Testspiel – keine Trophäen</div>');
   el.hidden=false;el.className=win?'win':'lose';requestAnimationFrame(()=>el.classList.add('in'));sfx(win?'win':'lose');
-  const fin=d=>{wfx.dur=d;if(net.on&&!win)T(()=>{el.classList.remove('in');T(()=>{el.hidden=true},450)},d+2600)};
+  const fin=d=>{wfx.dur=d;if(net.on&&!win)T(()=>{el.classList.remove('in');T(()=>{el.hidden=true},450)},d+5000)};
   if(!c.rk||!c.P.length){fin(2600);return}
   let val=PROF.tr,dv=0,gl=-1;const best=PROF.best;
   const goal=v=>{const nx=ROAD.find(r=>r[0]>v);let a=0;for(const r of ROAD)if(r[0]<=v)a=r[0];return{nx,a}};
   const draw=()=>{$('wfn').textContent=val;const g=goal(val);
-    $('wfpos').style.width=Math.max(0,dv)/S*50+'%';$('wfneg').style.width=Math.max(0,-dv)/S*50+'%';const D=$('wfdv');D.textContent=(dv>0?'+':dv<0?'−':'±')+Math.abs(dv);D.className='wf-dv'+(dv>0?' p':dv<0?' n':'');
+    const D=$('wfdv');D.textContent=(dv>0?'+':dv<0?'−':'±')+Math.abs(dv);D.className='wf-dv'+(dv>0?' p':dv<0?' n':'');
     if(!g.nx){$('wfb').style.width='100%';$('wfg').innerHTML='<small>Pfad abgeschlossen</small>';return}
     $('wfb').style.width=Math.min(100,(val-g.a)/(g.nx[0]-g.a)*100)+'%';
     if(gl!==g.nx[0]){if(gl>=0&&gl<=val){const u=document.createElement('div');u.className='wf-unl';u.textContent=gl>best?'Belohnung freigeschaltet!':'Ziel erreicht!';$('wfb').closest('.wf-card').appendChild(u);T(()=>u.remove(),1600);if(gl>best)sfx('chest',.8)}
@@ -2071,7 +2071,7 @@ function resFx(o,sub,win){if(wfx.on)return;wfx.on=true;const c=trCalc(o),el=$('w
       const f0=val,f1=Math.max(0,val+p.v),d0=dv,d1=dv+p.v,st=performance.now();$('wfdv').classList.remove('bump');void $('wfdv').offsetWidth;$('wfdv').classList.add('bump');
       const step=()=>{const k=Math.min(1,(performance.now()-st)/dur),e=1-Math.pow(1-k,3);val=Math.round(f0+(f1-f0)*e);dv=Math.round(d0+(d1-d0)*e);draw();if(k<1)wfx.raf=requestAnimationFrame(step)};step()},t0);t0+=dur+450});
   fin(t0+900)}
-const endHold=()=>Math.max(4,(wfx.dur||0)/1000+1.4);
+const endHold=()=>Math.max(7,(wfx.dur||0)/1000+4.5);
 function showMsg(a,b){$('msg').innerHTML='';$('msg').append(a);if(b){const s=document.createElement('small');s.textContent=b;$('msg').append(s)}}
 function flashMsg(a,b,t){showMsg(a,b);msgT=t}
 function clearBuilds(all){net.mute=true;for(const p of[...pieces.values()])if(all||p.owner!==WORLD)destroyPiece(p,true);net.mute=false}
