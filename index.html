@@ -478,6 +478,7 @@ body:has(.hov.pg.on) #hplay{visibility:hidden}
 #wfx .wf-goal .gi .gli{width:34px;height:21px}#wfx .wf-goal .gi .pki{width:30px;height:30px}#wfx .wf-goal .gi .bnm{font-size:18px}#wfx .wf-goal .gi .btt{font-size:7px;padding:1px 3px}
 .el.eqs span{opacity:.85}.el.eqs b{font-size:12px;opacity:.75}
 @media(max-height:720px){#wfx{padding:5vh 0 110px}#wfx .wf-t{font-size:80px}}
+.khint{display:block;margin-top:8px;font-size:12px;opacity:.65;line-height:1.35}
 </style>
 </head>
 <body>
@@ -653,7 +654,8 @@ const ACTIONS=[['fwd','Vorwärts','KeyW'],['back','Rückwärts','KeyS'],['left',
 const binds={};const defBinds=()=>ACTIONS.forEach(a=>binds[a[0]]=a[2]);defBinds();
 try{Object.assign(binds,JSON.parse(localStorage.getItem('bfa_binds')||'{}'))}catch(e){}
 const saveBinds=()=>{try{localStorage.setItem('bfa_binds',JSON.stringify(binds))}catch(e){}};
-const kl=c=>c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):({Space:'Leertaste',ShiftLeft:'Shift',ShiftRight:'Shift R',ControlLeft:'Strg',ControlRight:'Strg R',AltLeft:'Alt',Tab:'Tab',CapsLock:'Feststell'}[c]||c);
+const kl=c=>c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):({Space:'Leertaste',ShiftLeft:'Shift',ShiftRight:'Shift R',ControlLeft:'Strg',ControlRight:'Strg R',AltLeft:'Alt',Tab:'Tab',CapsLock:'Feststell',MouseMiddle:'Mausrad-Klick',MouseBack:'Maus 4',MouseForward:'Maus 5'}[c]||c);
+const MBTN={1:'MouseMiddle',3:'MouseBack',4:'MouseForward'};
 const norm=e=>/^[a-z]$/i.test(e.key)?'Key'+e.key.toUpperCase():e.code;
 let gfx='hoch',gm='br',duo=false,ranked=true;const opts={rel:true,auto:true,fov:80,vol:.8};
 try{gfx=localStorage.getItem('bfa_gfx')||'hoch';gm=localStorage.getItem('bfa_mode')||'br';opts.rel=localStorage.getItem('bfa_rel')!=='0';opts.auto=localStorage.getItem('bfa_auto')!=='0';opts.fov=clamp(+localStorage.getItem('bfa_fov')||80,65,110);const vv=localStorage.getItem('bfa_vol');if(vv!==null)opts.vol=clamp(+vv,0,1);const av=localStorage.getItem('bfa_amb');if(av!==null)opts.amb=clamp(+av,0,1)}catch(e){}
@@ -2138,6 +2140,13 @@ addEventListener('keydown',e=>{
   if(Object.values(binds).includes(k)||e.code==='Tab'||e.code==='Space')e.preventDefault();
   if(held.has(k))return;held.add(k);onAction(k)});
 addEventListener('keyup',e=>{held.delete(norm(e));held.delete(e.code)});
+/* Maus-Seitentasten und Mausrad-Klick wie Tasten behandeln */
+addEventListener('mousedown',e=>{const k=MBTN[e.button];if(!k)return;e.preventDefault();
+  if(rebinding){e.stopPropagation();binds[rebinding]=k;saveBinds();rebinding=null;renderKeys();renderHot();return}
+  if(!active()||invOpen)return;if(held.has(k))return;held.add(k);onAction(k)},true);
+addEventListener('mouseup',e=>{const k=MBTN[e.button];if(!k)return;e.preventDefault();held.delete(k)},true);
+addEventListener('auxclick',e=>{if(MBTN[e.button])e.preventDefault()});
+addEventListener('blur',()=>{for(const k of Object.values(MBTN))held.delete(k)});
 addEventListener('blur',()=>{held.clear();mouse.l=mouse.r=false});
 R.domElement.addEventListener('mousedown',e=>{if(!active())return;if(invOpen){return}
   if(e.button===0){mouse.l=true;mouse.c=true;if(mode==='edit'){const i=editHover();edit.drag=i<0?'add':edit.sel.has(i)?'del':'add';if(i>=0)toggleTile(i)}}
@@ -2478,10 +2487,10 @@ paintProf();paintProg();setTimeout(showDaily,1600);paintCloud();cloudInit();{con
 if(!MDL)$('skinbox').hidden=true;else{skPrevBuild();skPaint()}
 $('rel').checked=opts.rel;$('rel').onchange=e=>{opts.rel=e.target.checked;try{localStorage.setItem('bfa_rel',opts.rel?'1':'0')}catch(x){}};
 const KGRP=[['Bewegen',['fwd','back','left','right','jump','crouch']],['Bauen',['wall','floor','ramp','cone']],['Editieren',['edit','reload']],['Gegenstände',['use','drop','inv','pick']],['Slots',['s1','s2','s3','s4','s5']]],
-  KMOUSE=[['Schießen / bauen','Linksklick'],['Zielen','Rechtsklick'],['Slot wechseln','Mausrad'],['Pause','Esc']];
+  KMOUSE=[['Schießen / bauen','Linksklick'],['Zielen','Rechtsklick'],['Slot wechseln','Mausrad drehen'],['Pause','Esc']];
 function renderKeys(){const cnt={};for(const a of ACTIONS)cnt[binds[a[0]]]=(cnt[binds[a[0]]]||0)+1;const AN=Object.fromEntries(ACTIONS.map(a=>[a[0],a[1]]));
-  $('keys').innerHTML=KGRP.map(([t,ids])=>'<div class="kg"><h4>'+t+'</h4>'+ids.map(id=>{const w=rebinding===id,dup=cnt[binds[id]]>1;return '<div class="kr'+(dup?' dup':'')+'"><span>'+AN[id]+'</span><button data-a="'+id+'" class="kc'+(w?' wait':'')+'" title="'+(dup?'Diese Taste ist doppelt belegt':'Ändern')+'">'+(w?'Taste …':kl(binds[id]))+'</button></div>'}).join('')+'</div>').join('')+
-    '<div class="kg"><h4>Maus</h4>'+KMOUSE.map(([t,k])=>'<div class="kr fix"><span>'+t+'</span><b class="kc">'+k+'</b></div>').join('')+'</div>'}
+  $('keys').innerHTML=KGRP.map(([t,ids])=>'<div class="kg"><h4>'+t+'</h4>'+ids.map(id=>{const w=rebinding===id,dup=cnt[binds[id]]>1;return '<div class="kr'+(dup?' dup':'')+'"><span>'+AN[id]+'</span><button data-a="'+id+'" class="kc'+(w?' wait':'')+'" title="'+(dup?'Diese Taste ist doppelt belegt':'Ändern')+'">'+(w?'Taste oder Maustaste …':kl(binds[id]))+'</button></div>'}).join('')+'</div>').join('')+
+    '<div class="kg"><h4>Maus</h4>'+KMOUSE.map(([t,k])=>'<div class="kr fix"><span>'+t+'</span><b class="kc">'+k+'</b></div>').join('')+'<small class="khint">Maus-Seitentasten (Maus 4/5) und Mausrad-Klick kannst du oben jeder Aktion zuweisen.</small></div>'}
 $('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;rebinding=b.dataset.a;renderKeys()};
 $('kreset').onclick=()=>{defBinds();saveBinds();renderKeys();renderHot()};
 const ICON={wall:'<svg viewBox="0 0 30 30"><rect x="4" y="4" width="22" height="22" rx="2" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M4 11.3h22M4 18.6h22M11.3 4v22M18.6 4v22" stroke="#fff" stroke-width="1.2" opacity=".6"/></svg>',
