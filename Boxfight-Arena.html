@@ -524,7 +524,7 @@ body:has(.hov.pg.on) #hplay{visibility:hidden}
     <div class="upb"><button class="big" id="mok">Auswählen</button></div></div></div>
   <div class="hov pg" id="ovSet"><div class="ovp"><button class="ovx">✕</button><h2>Einstellungen</h2>
     <div class="cloud" id="cloud"><div class="clh"><b>☁️ Online-Spielstand</b><span class="cls" id="clst"></span></div><div id="clbody"></div></div>
-    <div class="row"><span>Grafik</span><div class="seg" id="gfx"><button data-g="hoch">Hoch</button><button data-g="mittel">Schnell</button></div></div>
+    <div class="row"><span>Grafik</span><div class="seg" id="gfx"><button data-g="hoch">Hoch</button><button data-g="mittel">Schnell</button><button data-g="turbo">Turbo</button></div></div>
     <label class="row"><span>Maus-Empfindlichkeit</span><input type="range" id="sens" min="0.3" max="3" step="0.05" value="1"><output id="senso">1.00</output></label>
     <label class="row"><span>Edit-Empfindlichkeit</span><input type="range" id="esens" min="0.3" max="3" step="0.05" value="1"><output id="esenso">1.00</output></label>
     <label class="row"><span>Sichtfeld</span><input type="range" id="fov" min="65" max="110" step="1" value="80"><output id="fovo">80</output></label>
@@ -664,7 +664,8 @@ const ACTIONS=[['fwd','Vorwärts','KeyW'],['back','Rückwärts','KeyS'],['left',
 const binds={};const defBinds=()=>ACTIONS.forEach(a=>binds[a[0]]=a[2]);defBinds();
 try{Object.assign(binds,JSON.parse(localStorage.getItem('bfa_binds')||'{}'))}catch(e){}
 const saveBinds=()=>{try{localStorage.setItem('bfa_binds',JSON.stringify(binds))}catch(e){}};
-const kl=c=>c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):({Space:'Leertaste',ShiftLeft:'Shift',ShiftRight:'Shift R',ControlLeft:'Strg',ControlRight:'Strg R',AltLeft:'Alt',Tab:'Tab',CapsLock:'Feststell',MouseMiddle:'Mausrad-Klick',MouseBack:'Maus 4',MouseForward:'Maus 5'}[c]||c);
+const kl=c=>c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):({Space:'Leertaste',ShiftLeft:'Shift',ShiftRight:'Shift R',ControlLeft:'Strg',ControlRight:'Strg R',AltLeft:'Alt',Tab:'Tab',CapsLock:'Feststell',MouseMiddle:'Mausrad-Klick',MouseBack:'Maus 4',MouseForward:'Maus 5',BrowserBack:'Maus 4',BrowserForward:'Maus 5'}[c]||c);
+const kls=c=>({MouseMiddle:'M3',MouseBack:'M4',MouseForward:'M5',BrowserBack:'M4',BrowserForward:'M5'}[c]||kl(c));
 const MBTN={1:'MouseMiddle',3:'MouseBack',4:'MouseForward'};
 const norm=e=>/^[a-z]$/i.test(e.key)?'Key'+e.key.toUpperCase():e.code;
 let gfx='hoch',gm='br',duo=false,ranked=true;const opts={rel:true,auto:true,fov:80,vol:.8};
@@ -672,10 +673,11 @@ try{gfx=localStorage.getItem('bfa_gfx')||'hoch';gm=localStorage.getItem('bfa_mod
 duo=gm==='duo'||gm==='2v2';gm=gm==='1v1'||gm==='2v2'?'1v1':'br';try{ranked=localStorage.getItem('bfa_q')!=='test'}catch(e){}
 
 /* ---------- Renderer ---------- */
-const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(devicePixelRatio,gfx==='hoch'?2:1));R.setSize(innerWidth,innerHeight);
+const TURBO=gfx==='turbo';
+const R=new THREE.WebGLRenderer({antialias:!TURBO,powerPreference:'high-performance'});
+R.setPixelRatio(TURBO?Math.min(1,devicePixelRatio)*.75:Math.min(devicePixelRatio,gfx==='hoch'?2:1));R.setSize(innerWidth,innerHeight);
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
-R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.shadowMap.enabled=!TURBO;R.shadowMap.type=gfx==='hoch'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
 document.body.prepend(R.domElement);
 const scene=new THREE.Scene();
 const BASEFOV=80;
@@ -694,7 +696,7 @@ function makeTex(size,fn,srgb){const c=document.createElement('canvas');c.width=
 function normalTex(size,H,str){return makeTex(size,(x,y)=>{const l=H[y*size+(x-1+size)%size],r=H[y*size+(x+1)%size],u=H[((y-1+size)%size)*size+x],d=H[((y+1)%size)*size+x];
   const nx=(l-r)*str,ny=(d-u)*str,L=Math.hypot(nx,ny,1);return[(nx/L*.5+.5)*255,(ny/L*.5+.5)*255,(1/L*.5+.5)*255]})}
 // Gras
-const GS=gfx==='hoch'?512:256,gH=new Float32Array(GS*GS);
+const GS=gfx==='hoch'?512:TURBO?128:256,gH=new Float32Array(GS*GS);
 const grassTex=makeTex(GS,(x,y)=>{const u=x/GS,v=y/GS,n1=fbm(u*6,v*6,6,6,4),n2=fbm(u*24,v*24,24,24,3),sp=h2(x*7+1,y*13+5);
   gH[y*GS+x]=n2*.5+sp*.5;let c=mix3([46,74,30],[98,128,52],n1);if(n2>.6)c=mix3(c,[140,128,74],(n2-.6)*2.2);const k=(sp-.5)*34;return[c[0]+k,c[1]+k*1.2,c[2]+k*.5]},true);
 const grassN=normalTex(GS,gH,3);
@@ -742,7 +744,7 @@ const fogCol=new THREE.Color(.62,.74,.86).convertSRGBToLinear(),stormFog=new THR
 scene.fog=new THREE.FogExp2(fogCol.clone(),.003);
 scene.add(new THREE.HemisphereLight(col(0xbcd6ff),col(0x4f5a3a),.35));
 const sunL=new THREE.DirectionalLight(col(0xfff0d8),2.4);
-sunL.castShadow=true;const SM=gfx==='hoch'?2048:1024;sunL.shadow.mapSize.set(SM,SM);
+sunL.castShadow=!TURBO;const SM=gfx==='hoch'?2048:1024;sunL.shadow.mapSize.set(SM,SM);
 Object.assign(sunL.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:220});sunL.shadow.bias=-.0004;sunL.shadow.normalBias=.03;
 scene.add(sunL,sunL.target);
 const flashL=new THREE.PointLight(col(0xffc070),0,9,2);scene.add(flashL);
@@ -829,7 +831,7 @@ function terrRay(o,d,far){let t0=0,t1=far;
   return null}
 function terrH(x,z){const r=Math.max(Math.abs(x),Math.abs(z)),t=smooth(MAP+8,MAP+70,r);if(t<=0)return-.05;
   const Rr=Math.hypot(x,z);return-.05+t*(4+fbm(x*.03,z*.03,BIG,BIG,4)*16)+smooth(MAP+60,MAP+380,Rr)*(fbm(x*.006+7,z*.006,BIG,BIG,5)*190+25)}
-{const SEG=gfx==='hoch'?240:150,geo=new THREE.PlaneGeometry(2400,2400,SEG,SEG);geo.rotateX(-Math.PI/2);
+{const SEG=gfx==='hoch'?240:TURBO?90:150,geo=new THREE.PlaneGeometry(2400,2400,SEG,SEG);geo.rotateX(-Math.PI/2);
   const p=geo.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,terrH(p.getX(i),p.getZ(i)));geo.computeVertexNormals();
   const n=geo.attributes.normal,cols=new Float32Array(p.count*3),gC=col(0x5d7d3a),dC=col(0x7f7a4a),rC=col(0x7c7770),sC=col(0xf2f4f7),c=new THREE.Color();
   for(let i=0;i<p.count;i++){const y=p.getY(i),ny=n.getY(i),x=p.getX(i),z=p.getZ(i),nn=fbm(x*.05,z*.05,BIG,BIG,3);
@@ -905,7 +907,7 @@ const MK=512,mkd=new Uint8Array(MK*MK*4).fill(255);
 const maskTex=new THREE.DataTexture(mkd,MK,MK,THREE.RGBAFormat);maskTex.magFilter=maskTex.minFilter=THREE.LinearFilter;maskTex.needsUpdate=true;
 // Gras-Halme: Feld wandert mit der Kamera, Wind im Shader
 const windU={value:0},camU={value:new THREE.Vector2()};
-{const N=gfx==='hoch'?72000:26000,pos=[],cl=[],base=col(0x4a6a2c),tip=col(0xb4c873);
+{const N=gfx==='hoch'?72000:TURBO?9000:26000,pos=[],cl=[],base=col(0x4a6a2c),tip=col(0xb4c873);
   for(let b=0;b<3;b++){const a=b*Math.PI/3,px=Math.cos(a),pz=Math.sin(a),ox=Math.cos(a+1.2)*.05,oz=Math.sin(a+1.2)*.05,w=.02;
     pos.push(ox-px*w,0,oz-pz*w, ox+px*w,0,oz+pz*w, ox*2.2,1,oz*2.2);base.toArray(cl,cl.length);base.toArray(cl,cl.length);tip.toArray(cl,cl.length)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.computeVertexNormals();
@@ -939,7 +941,7 @@ const PROPS=(()=>{const K=typeof ASSETS!=='undefined'&&ASSETS.props;if(!K)return
     for(let i=0;i<q.length;i++)p[i]=(q[i]+32768)*A.pos.s+A.pos.m;
     if(A.pv)for(let i=0;i<c.length;i++)cl[i]=c[i]/255;else for(let t=0;t<c.length/3;t++){let R=c[t*3]/255,Gc=c[t*3+1]/255,Bc=c[t*3+2]/255;if(Gc>R&&Gc>Bc*.9){R*=.55;Gc*=.72;Bc*=.36}else{R*=.82;Gc*=.8;Bc*=.8}for(let v=0;v<3;v++){const o=(t*3+v)*3;cl[o]=R;cl[o+1]=Gc;cl[o+2]=Bc}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(cl,3));g.computeVertexNormals();return G[n]={g,size:A.size}}
-  function add(n,x,z,rot,s,o){o=o||{};if(!K[n])return null;const y=o.y!=null?o.y:gY(x,z)-(o.sink||.05);
+  function add(n,x,z,rot,s,o){o=o||{};if(!K[n]||n==='patch-grass')return null;const y=o.y!=null?o.y:gY(x,z)-(o.sink||.05);
     const P={id:list.length,n,x,y,z,rot,s,alive:true,deco:!!o.deco,_r:0,fall:0},d=D[n];
     if(d&&!o.deco){P.d=d;P.max=P.hp=d.hp;const sz=K[n].size;
       if(d.t){const t=d.t*s,cw=d.cw*s;P.box={x0:x-t,x1:x+t,y0:y-1,y1:y+sz[1]*s,z0:z-t,z1:z+t,prop:P};
@@ -956,12 +958,12 @@ const PROPS=(()=>{const K=typeof ASSETS!=='undefined'&&ASSETS.props;if(!K)return
   const _m1=new THREE.Matrix4(),_m2=new THREE.Matrix4(),_ax=new THREE.Vector3(),_sc=new THREE.Vector3();
   function setM(P){if(P.fall>0){_ax.set(Math.cos(P.rot),0,-Math.sin(P.rot));_m1.makeTranslation(P.x,P.y,P.z).multiply(_m2.makeRotationAxis(_ax,P.fall*P.fdir)).multiply(_m2.makeRotationY(P.rot)).scale(_sc.set(P.s,P.s,P.s));P.im.setMatrixAt(P.ii,_m1);P.im.instanceMatrix.needsUpdate=true;return}
     o3.position.set(P.x,P.y,P.z);o3.rotation.set(0,P.rot,0);o3.scale.setScalar(P.alive||P.fall>0?P.s:0);o3.updateMatrix();P.im.setMatrixAt(P.ii,o3.matrix);P.im.instanceMatrix.needsUpdate=true}
-  function build(){const by=new Map();for(const P of list){const key=P.n+'|'+Math.floor((P.x+MAP)/CH)+'|'+Math.floor((P.z+MAP)/CH)+(P.deco?'d':'');let a=by.get(key);if(!a)by.set(key,a=[]);a.push(P)}
+  function build(){const by=new Map();for(const P of list){const ch=!P.deco&&!D[P.n]?CH/2:CH,key=P.n+'|'+Math.floor((P.x+MAP)/ch)+'|'+Math.floor((P.z+MAP)/ch)+(P.deco?'d':'');let a=by.get(key);if(!a)by.set(key,a=[]);a.push(P)}
     for(const a of by.values()){const n=a[0].n,G0=geo(n),g=new THREE.BufferGeometry();for(const k in G0.g.attributes)g.setAttribute(k,G0.g.attributes[k]);
       const im=new THREE.InstancedMesh(g,mat,a.length);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9,ms=0;
       a.forEach((P,i)=>{P.im=im;P.ii=i;setM(P);x0=Math.min(x0,P.x);x1=Math.max(x1,P.x);z0=Math.min(z0,P.z);z1=Math.max(z1,P.z);y0=Math.min(y0,P.y);y1=Math.max(y1,P.y);ms=Math.max(ms,P.s)});
       const ext=Math.max(...G0.size)*ms,c=V((x0+x1)/2,(y0+y1)/2+ext/2,(z0+z1)/2);g.boundingSphere=new THREE.Sphere(c,Math.hypot(x1-c.x,z1-c.z,(y1-y0)/2)+ext);
-      im.castShadow=!!D[n]||a[0].deco;im.receiveShadow=true;scene.add(im);if(!D[n]&&!a[0].deco){im.userData.c=c;dets.push(im)}}}
+      im.castShadow=!!D[n]||a[0].deco;im.receiveShadow=true;scene.add(im);if(!D[n]&&!a[0].deco){im.userData.c=c;dets.push(im)}else if(!a[0].deco&&(n==='fence'||n.startsWith('rocks'))){im.userData.c=c;im.userData.far=1;dets.push(im)}}}
   // Strahl gegen die Boxen eines Objekts (Slab-Test); Ursprung in der Box zählt nicht
   function rayP(P,o,d,best,camR){let bt=best,ba=-1,bs=0;
     for(const q of camR&&P.d&&P.d.t?P.rb.slice(0,1):P.rb){let t0=0,t1=bt,ax=-1,sg=0,ok=true;
@@ -982,7 +984,7 @@ const PROPS=(()=>{const K=typeof ASSETS!=='undefined'&&ASSETS.props;if(!K)return
   function blocked(x,z,m){let b=false;cellsNear(x,z,m+1,P=>{if(P.box&&x>P.box.x0-m&&x<P.box.x1+m&&z>P.box.z0-m&&z<P.box.z1+m)b=true});return b}
   let cullT=0;
   function update(dt){for(let i=falling.length-1;i>=0;i--){const P=falling[i];P.fall+=dt*(.6+P.fall*2.4);if(P.fall>1.5){P.fall=0;falling.splice(i,1)}setM(P)}
-    if((cullT-=dt)>0)return;cullT=.3;const cx=cam.position.x,cz=cam.position.z;for(const im of dets)im.visible=Math.hypot(im.userData.c.x-cx,im.userData.c.z-cz)<150}
+    if((cullT-=dt)>0)return;cullT=.3;const cx=cam.position.x,cz=cam.position.z;const DD=gfx==='hoch'?130:TURBO?90:110,DF=gfx==='hoch'?240:TURBO?150:190;for(const im of dets)im.visible=Math.hypot(im.userData.c.x-cx,im.userData.c.z-cz)<(im.userData.far?DF:DD)}
   return{list,add,build,rayP,hit,kill,reset,blast,blocked,update,cellsNear,get:i=>list[i]}})();
 if(PROPS){const r=rng(4242),A=PROPS.add,U=(a,b)=>a+r()*(b-a),K_=ASSETS.props;
   const hx=HOUSES.map(h=>({x0:h.x0,z0:h.z0,x1:h.ex1,z1:h.ez1})),inAny=(L,x,z,m)=>L.some(q=>x>q.x0-m&&x<q.x1+m&&z>q.z0-m&&z<q.z1+m),nearHouse=(x,z,m)=>inAny(hx,x,z,m);
@@ -2142,7 +2144,7 @@ function onAction(k){for(const a of Object.keys(binds).filter(a=>binds[a]===k)){
   else if(a==='use')interact();
   else if(a==='drop')dropCur();
   else if(a==='inv')openInv()}}
-addEventListener('keydown',e=>{
+addEventListener('keydown',e=>{if(e.code==='BrowserBack'||e.code==='BrowserForward')return;
   if(rebinding){e.preventDefault();if(e.code!=='Escape'){binds[rebinding]=norm(e);saveBinds()}rebinding=null;renderKeys();renderHot();return}
   if(e.code==='Escape'){if(invOpen){closeInv();return}if(active())pause();return}
   if(invOpen&&active()&&norm(e)===binds.inv){e.preventDefault();closeInv();return}
@@ -2150,13 +2152,24 @@ addEventListener('keydown',e=>{
   if(Object.values(binds).includes(k)||e.code==='Tab'||e.code==='Space')e.preventDefault();
   if(held.has(k))return;held.add(k);onAction(k)});
 addEventListener('keyup',e=>{held.delete(norm(e));held.delete(e.code)});
-/* Maus-Seitentasten und Mausrad-Klick wie Tasten behandeln */
-addEventListener('mousedown',e=>{const k=MBTN[e.button];if(!k)return;e.preventDefault();
-  if(rebinding){e.stopPropagation();binds[rebinding]=k;saveBinds();rebinding=null;renderKeys();renderHot();return}
-  if(!active()||invOpen)return;if(held.has(k))return;held.add(k);onAction(k)},true);
-addEventListener('mouseup',e=>{const k=MBTN[e.button];if(!k)return;e.preventDefault();held.delete(k)},true);
-addEventListener('auxclick',e=>{if(MBTN[e.button])e.preventDefault()});
-addEventListener('blur',()=>{for(const k of Object.values(MBTN))held.delete(k)});
+/* Maus-Seitentasten und Mausrad-Klick wie Tasten behandeln.
+   Erkannt wird über die Tasten-Maske (e.buttons) aller Maus- und Pointer-Ereignisse – so klappt es auch, wenn gleichzeitig
+   die linke Maustaste gehalten wird (dann gibt es kein eigenes mousedown). Manche Mäuse melden die Seitentasten als
+   Browser-Zurück/Vor-Taste: die werden abgefangen; springt der Browser trotzdem zurück, zählt das als Druck auf Maus 4. */
+const MBIT={4:'MouseMiddle',8:'MouseBack',16:'MouseForward'},MBB={MouseMiddle:4,MouseBack:8,MouseForward:16};let mbPrev=0,mbLast=-9;
+function mbPress(k){mbLast=performance.now();if(rebinding){binds[rebinding]=k;saveBinds();rebinding=null;renderKeys();renderHot();return}
+  if(!active()||invOpen||held.has(k))return;held.add(k);onAction(k)}
+function mbEv(e){if(e.pointerType&&e.pointerType!=='mouse')return;const k=MBTN[e.button],dn=e.type==='mousedown'||e.type==='pointerdown',up=e.type==='mouseup'||e.type==='pointerup';
+  if(k&&(dn||up)){e.preventDefault();if(rebinding)e.stopPropagation()}
+  const b=e.buttons|0;for(const bit in MBIT){const on=b&bit,was=mbPrev&bit;if(on&&!was)mbPress(MBIT[bit]);else if(!on&&was)held.delete(MBIT[bit])}mbPrev=b;
+  if(k&&dn&&!(b&MBB[k])&&!held.has(k))mbPress(k);if(k&&up)held.delete(k)}
+['pointerdown','pointerup','pointermove','mousedown','mouseup'].forEach(t=>addEventListener(t,mbEv,true));
+addEventListener('auxclick',e=>{if(MBTN[e.button])e.preventDefault()},true);
+addEventListener('keydown',e=>{if(e.code==='BrowserBack'||e.code==='BrowserForward'){e.preventDefault();const k=e.code==='BrowserBack'?'MouseBack':'MouseForward';if(!e.repeat)mbPress(k)}},true);
+addEventListener('keyup',e=>{if(e.code==='BrowserBack')held.delete('MouseBack');if(e.code==='BrowserForward')held.delete('MouseForward')},true);
+try{history.pushState({bfa:1},'',location.href);addEventListener('popstate',()=>{if(!(inGame||rebinding))return;try{history.pushState({bfa:1},'',location.href)}catch(x){}
+  if(performance.now()-mbLast>400){mbPress('MouseBack');setTimeout(()=>held.delete('MouseBack'),90)}})}catch(e){}
+addEventListener('blur',()=>{for(const k of Object.values(MBIT))held.delete(k);mbPrev=0});
 addEventListener('blur',()=>{held.clear();mouse.l=mouse.r=false});
 R.domElement.addEventListener('mousedown',e=>{if(!active())return;if(invOpen){return}
   if(e.button===0){mouse.l=true;mouse.c=true;if(mode==='edit'){const i=editHover();edit.drag=i<0?'add':edit.sel.has(i)?'del':'add';if(i>=0)toggleTile(i)}}
@@ -2510,8 +2523,8 @@ const ICON={wall:'<svg viewBox="0 0 30 30"><rect x="4" y="4" width="22" height="
 const BNAME={wall:'Wand',floor:'Boden',ramp:'Rampe',cone:'Dach'};
 let slotSig='';
 function renderSlots(){const p=player,sig=p.inv.map(x=>x?x.id+x.r+'/'+(x.n||'')+'/'+(x.mag??''):'-').join('|')+Object.values(binds).join()+(p.inf?'':Object.values(p.res).join());if(sig===slotSig)return;slotSig=sig;
-  $('slots').innerHTML=p.inv.map((x,i)=>`<div class="sl ${x?'r'+itR(x):'empty'}${x&&W[x.id]&&W[x.id].mag&&!W[x.id].stack&&!p.inf&&x.mag<=0&&p.res[W[x.id].am]<=0?' out':''}" data-s="${i}"><kbd>${kl(binds['s'+(i+1)])}</kbd>${x?itName(x):''}${x&&x.n?`<small>${x.n}</small>`:x&&W[x.id]&&!p.inf?`<small>${x.mag}</small>`:''}</div>`).join('')+`<div class="sl" data-s="-1"><kbd>${kl(binds.pick)}</kbd>Spitz&shy;hacke</div>`}
-function renderHot(){slotSig='';renderSlots();$('builds').innerHTML=['wall','floor','ramp','cone'].map(b=>`<div class="sl" data-b="${b}"><kbd>${kl(binds[b])}</kbd>${ICON[b]}</div>`).join('')}
+  $('slots').innerHTML=p.inv.map((x,i)=>`<div class="sl ${x?'r'+itR(x):'empty'}${x&&W[x.id]&&W[x.id].mag&&!W[x.id].stack&&!p.inf&&x.mag<=0&&p.res[W[x.id].am]<=0?' out':''}" data-s="${i}"><kbd>${kls(binds['s'+(i+1)])}</kbd>${x?itName(x):''}${x&&x.n?`<small>${x.n}</small>`:x&&W[x.id]&&!p.inf?`<small>${x.mag}</small>`:''}</div>`).join('')+`<div class="sl" data-s="-1"><kbd>${kls(binds.pick)}</kbd>Spitz&shy;hacke</div>`}
+function renderHot(){slotSig='';renderSlots();$('builds').innerHTML=['wall','floor','ramp','cone'].map(b=>`<div class="sl" data-b="${b}"><kbd>${kls(binds[b])}</kbd>${ICON[b]}</div>`).join('')}
 renderKeys();
 
 /* ---------- Vorschau ---------- */
@@ -2824,11 +2837,14 @@ function animate(e,dt){if(e.rig.m3)return animate3(e,dt);const m=e.rig,sp=Math.h
   const it=cur(e);m.gunG.visible=!!W[it.id]&&it.id!=='pick'&&!e.glide&&!e.veh;if(m.gunG.visible)m.gunG.scale.z=W[it.id].len;m.pickG.visible=it.id==='pick'&&!e.glide&&!e.veh;m.glider.visible=e.glide;
   e.flashT-=dt;m.flash.visible=e.flashT>0&&m.gunG.visible;if(m.flash.visible)m.flash.material.rotation=Math.random()*6;
   m.bubble.visible=e.prot>0&&e.alive;if(m.bubble.visible)m.bubble.material.opacity=.1+.08*Math.sin(now*20)}
-function syncModels(dt){for(const e of[player,...allBots,...xEnts]){if(!e.active){e.model.visible=false;continue}
+const _afr=new THREE.Frustum(),_afm=new THREE.Matrix4(),_afs=new THREE.Sphere(new THREE.Vector3(),1.4);let _afN=0;
+function syncModels(dt){_afN++;_afm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_afr.setFromProjectionMatrix(_afm);const ce=inGame?camEnt():player;
+  for(const e of[player,...allBots,...xEnts]){if(!e.active){e.model.visible=false;continue}
     e.model.position.copy(e.pos);e.model.rotation.y=e.veh?e.veh.yaw:e.yaw;
     const far=e!==player&&(Math.abs(e.pos.x-cam.position.x)>230||Math.abs(e.pos.z-cam.position.z)>230);
     if(e.down){e.model.rotation.order='YXZ';e.model.rotation.x=-1.47;const yy=e.model.rotation.y;e.model.position.x+=Math.sin(yy)*.8;e.model.position.z+=Math.cos(yy)*.8;e.model.position.y+=.17}else if(e.model.rotation.x)e.model.rotation.x=0;
-    e.model.visible=e.alive&&!far&&!(e===player&&scoped()&&cur(player).id==='sn');if(e.model.visible){animate(e,dt);if(e.down){e.rig.gunG.visible=false;e.rig.pickG.visible=false;e.rig.flash.visible=false}}}}
+    e.model.visible=e.alive&&!far&&!(e===player&&scoped()&&cur(player).id==='sn');if(e.model.visible){let st=1;if(e!==player&&e!==ce){const d=e.pos.distanceTo(cam.position);_afs.center.set(e.pos.x,e.pos.y+1,e.pos.z);st=!_afr.intersectsSphere(_afs)?(d<12?2:8):d<28?1:d<65?2:d<120?3:5}
+      if(e._ak==null)e._ak=(Math.random()*8)|0;e._adt=(e._adt||0)+dt;if(st===1||(_afN+e._ak)%st===0){animate(e,e._adt);e._adt=0}if(e.down){e.rig.gunG.visible=false;e.rig.pickG.visible=false;e.rig.flash.visible=false}}}}
 const tmp=V();
 const camS={e:null,y:0,d:3};
 function updateCamera(dt){
@@ -3219,8 +3235,8 @@ function invDropMats(n){const p=player;if(!invCanDrop())return;n=Math.min(n,p.ma
 function invSwap(a,b){const p=player;if(a===b||a<0||b<0)return;const h=p.inv[p.si];[p.inv[a],p.inv[b]]=[p.inv[b],p.inv[a]];if(p.si>=0)p.si=p.inv.indexOf(h);if(invSel===a)invSel=b;else if(invSel===b)invSel=a;p.reload=0;invSig=''}
 function renderInv(force){if(!invOpen)return;const p=player,sig=JSON.stringify([p.inv,p.res,p.mats,p.si,invSel,gm,p.inf]);if(!force&&sig===invSig)return;invSig=sig;
   $('ikey').textContent=kl(binds.inv);
-  $('islots').innerHTML=p.inv.map((x,i)=>{if(!x)return '<div class="isl empty" data-i="'+i+'"><kbd>'+kl(binds['s'+(i+1)])+'</kbd>leer</div>';const r=itR(x),w=W[x.id];
-    return '<div class="isl'+(i===invSel?' sel':'')+(i===p.si?' held':'')+'" draggable="true" data-i="'+i+'" style="background:linear-gradient(180deg,'+RAR[r][1]+'33,rgba(0,0,0,.3))"><kbd>'+kl(binds['s'+(i+1)])+'</kbd>'+itName(x)+'<small>'+(x.n?'×'+x.n:w&&!p.inf?x.mag+' / '+st(x).mag:RAR[r][0])+'</small><i style="background:'+RAR[r][1]+'"></i></div>'}).join('');
+  $('islots').innerHTML=p.inv.map((x,i)=>{if(!x)return '<div class="isl empty" data-i="'+i+'"><kbd>'+kls(binds['s'+(i+1)])+'</kbd>leer</div>';const r=itR(x),w=W[x.id];
+    return '<div class="isl'+(i===invSel?' sel':'')+(i===p.si?' held':'')+'" draggable="true" data-i="'+i+'" style="background:linear-gradient(180deg,'+RAR[r][1]+'33,rgba(0,0,0,.3))"><kbd>'+kls(binds['s'+(i+1)])+'</kbd>'+itName(x)+'<small>'+(x.n?'×'+x.n:w&&!p.inf?x.mag+' / '+st(x).mag:RAR[r][0])+'</small><i style="background:'+RAR[r][1]+'"></i></div>'}).join('');
   const it=invSel>=0?p.inv[invSel]:null;
   if(it){const r=itR(it),w=W[it.id];$('idet').innerHTML='<b style="color:'+RAR[r][1]+'">'+itName(it)+'</b><span>'+RAR[r][0]+(w?' · '+(w.am?AMN[w.am]:'')+(w.dmg?' · '+w.dmg+' Schaden':''):'')+'</span><span class="sp"></span>'+
     '<button class="ib" data-a="hold">In die Hand</button>'+(it.n>1?'<button class="ib" data-a="one">1 fallen lassen</button><button class="ib" data-a="half">Hälfte</button>':'')+'<button class="ib red" data-a="all">Fallen lassen</button>'}
@@ -3468,6 +3484,7 @@ resetEnt(player,-3,6,-.5);resetEnt(allBots[0],3,-4,Math.PI-.4);allBots[0].ai=new
 [[{type:'wall',i:0,k:-3,L:0,d:2},allBots[0]],[{type:'wall',i:1,k:-3,L:0,d:2},allBots[0]],[{type:'ramp',i:1,k:-4,L:0,d:2},allBots[0]],[{type:'cone',i:0,k:-4,L:1,d:0},allBots[0]],
  [{type:'wall',i:-1,k:2,L:0,d:0},player],[{type:'floor',i:-1,k:2,L:1,d:0},player],[{type:'ramp',i:-2,k:2,L:0,d:0},player]].forEach(([t,e])=>place(t,e));
 player.mats=allBots[0].mats=500;
+if(TURBO)scene.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.normalMap){m.normalMap=null;m.needsUpdate=true}});
 requestAnimationFrame(frame);
 }
 </script>
