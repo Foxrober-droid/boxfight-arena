@@ -662,12 +662,12 @@ const stc={};function st(it){const k=it.id+it.r;return stc[k]||(stc[k]={...W[it.
 /* err: Zielfehler · react: Reaktionszeit · bcd: Bau-Abklingzeit · edit: Sekunden pro Edit · head: Kopfschuss-Quote · rof: Feuerraten-Faktor
    lead: Zielverfolgung · box: Box-Neigung · push: Box-Push · take: Wand-Übernahme · jump: Sprungschüsse · combo: Edits pro Kombo */
 const DIFF={
-  noob:{err:.34,react:.45,bcd:2,edit:.5,head:.02,rof:2.4,lead:.1,box:0,push:0,take:0,jump:.15,combo:1,info:'Läuft herum, schießt zufällig in der Gegend herum und baut nichts.'},
-  leicht:{err:.18,react:.6,bcd:1.1,edit:.32,head:.05,rof:2,lead:.2,box:.4,push:.05,take:.15,jump:.25,combo:1,info:'Baut einfache Wände, reagiert spät und trifft kaum etwas.'},
-  mittel:{err:.115,react:.48,bcd:.7,edit:.24,head:.09,rof:1.6,lead:.4,box:.7,push:.2,take:.4,jump:.4,combo:2,info:'Boxt sich ein, macht Fenster- und Tür-Peeks, trifft aber selten.'},
-  schwer:{err:.066,react:.38,bcd:.34,edit:.15,head:.15,rof:1.25,lead:.55,box:.95,push:.5,take:.85,jump:.8,combo:3,info:'Schnelle Edit-Kombos, übernimmt Wände, rusht Rampen.'},
-  profi:{err:.055,react:.29,bcd:.18,edit:.1,head:.21,rof:1.1,lead:.7,box:1,push:.7,take:1,jump:1.2,combo:4,info:'Turnier-Niveau: Vierfach-Edits, Box-Pushes, Pump-MP-Kombos, zielt wie ein sehr guter Spieler.'},
-  legende:{err:.046,react:.24,bcd:.12,edit:.08,head:.26,rof:1.03,lead:.8,box:1,push:.85,take:1,jump:1.45,combo:5,info:'Stärker als Profi: Fünffach-Edits, baut fast ohne Pause. Reaktion und Treffer bleiben auf dem Niveau der besten menschlichen Spieler.'}};
+  noob:{err:.22,react:.45,bcd:2,edit:.5,head:.02,rof:2.4,lead:.1,box:0,push:0,take:0,jump:.15,combo:1,info:'Läuft herum, schießt zufällig in der Gegend herum und baut nichts.'},
+  leicht:{err:.08,react:.48,bcd:1.1,edit:.32,head:.08,rof:1.7,lead:.2,box:.4,push:.05,take:.15,jump:.25,combo:1,info:'Baut einfache Wände, reagiert spät und trifft vor allem, wenn du stehen bleibst.'},
+  mittel:{err:.054,react:.38,bcd:.7,edit:.24,head:.13,rof:1.35,lead:.4,box:.7,push:.2,take:.4,jump:.4,combo:2,info:'Boxt sich ein, macht Fenster- und Tür-Peeks. Wer sich viel bewegt, wird seltener getroffen.'},
+  schwer:{err:.043,react:.31,bcd:.34,edit:.15,head:.18,rof:1.15,lead:.55,box:.95,push:.5,take:.85,jump:.8,combo:3,info:'Schnelle Edit-Kombos, übernimmt Wände, rusht Rampen.'},
+  profi:{err:.039,react:.25,bcd:.18,edit:.1,head:.21,rof:1.1,lead:.7,box:1,push:.7,take:1,jump:1.2,combo:4,info:'Turnier-Niveau: Vierfach-Edits, Box-Pushes, Pump-MP-Kombos, zielt wie ein sehr guter Spieler.'},
+  legende:{err:.031,react:.2,bcd:.12,edit:.08,head:.26,rof:1.03,lead:.8,box:1,push:.85,take:1,jump:1.45,combo:5,info:'Stärker als Profi: Fünffach-Edits, baut fast ohne Pause. Reaktion und Treffer bleiben auf dem Niveau der besten menschlichen Spieler.'}};
 const TIERS=['noob','leicht','mittel','schwer','profi','legende'],TNAME={noob:'Noob',leicht:'Leicht',mittel:'Mittel',schwer:'Schwer',profi:'Profi',legende:'Legende'};
 // Jeder Bot bekommt im Battle Royale seine eigene Stärke rund um die gewählte Stufe
 let zw=false,wr=false;const trKey=()=>gm==='1v1'?'BF':zw?'ZW':'BR',trName={BR:'Battle Royale',BF:'Boxfight',ZW:'Zonenkrieg'};const isDuo=()=>duo&&gm==='br',isRanked=()=>net.client?!!net.rk:ranked&&!wr;
@@ -2908,7 +2908,7 @@ function botFree(b,dt,D){const ai=b.ai;let wx=0,wz=0;const eye=V(b.pos.x,b.pos.y
 function botCombat(b,t,dt,D){const ai=b.ai;
   const tx=t.pos.x-b.pos.x,tz=t.pos.z-b.pos.z,dist=Math.max(.01,Math.hypot(tx,tz)),yawTo=Math.atan2(-tx,-tz),dy=t.pos.y-b.pos.y;
   b.yaw=angLerp(b.yaw,yawTo,Math.min(1,dt*14));
-  const lag=Math.min(.16,D.react*(1-D.lead));
+  const lag=Math.min(.07,D.react*(1-D.lead)*.25);
   const eye=V(b.pos.x,b.pos.y+1.6,b.pos.z),aim=V(t.pos.x-t.vel.x*lag,t.pos.y+(t.down?.3:ai.aimH)-t.vel.y*lag*.5,t.pos.z-t.vel.z*lag);
   const ad=aim.clone().sub(eye),adist=ad.length();ad.normalize();
   b.pitch=Math.asin(clamp(ad.y,-1,1));
@@ -2983,20 +2983,22 @@ function botCombat(b,t,dt,D){const ai=b.ai;
   if(!sees&&b.reload<=0&&W[it.id]&&it.id!=='pick'&&it.mag<st(it).mag*.4)startReload(b);
   let shoot=false;
   ai.eT-=dt;if(ai.eT<=0){ai.eT=.15+Math.random()*.25;
-    const tv=Math.hypot(t.vel.x,t.vel.z),nr=1+Math.max(0,1-b.pos.distanceTo(t.pos)/9)*1.5,k=nr*(wr&&t!==player?.45:1)*D.err*(1+1.6*Math.exp(-ai.seeT*2))*(1+Math.min(1,tv/7)*.55)*(Math.hypot(b.vel.x,b.vel.z)>3?1.2:1)*(b.onGround?1:1.35);ai.ex1=gauss()*1.9*k;ai.ey1=gauss()*1.25*k}
+    const nr=1+Math.max(0,1-b.pos.distanceTo(t.pos)/9)*.9,k=nr*(wr&&t!==player?.45:1)*D.err*(1+1.6*Math.exp(-ai.seeT*2))*(.6+1.25*(t.mob||0))*(Math.hypot(b.vel.x,b.vel.z)>3?1.2:1)*(b.onGround?1:1.35);ai.ex1=gauss()*1.9*k;ai.ey1=gauss()*1.25*k}
   {const k=Math.min(1,dt*9);ai.ex+=(ai.ex1-ai.ex)*k;ai.ey+=(ai.ey1-ai.ey)*k}
   if(D.nb&&Math.random()<dt*2.2)shoot=true;
   if(sees&&ai.seeT>D.react)shoot=true;
   else if(hit&&hit.object.userData.piece&&hit.object.userData.piece.owner!==b&&dist<45)shoot=ai.take||ai.st==='rush'||hit.object.userData.piece.owner===t&&hit.distance<30?true:Math.random()<dt*4;
   if(it.id==='pick')shoot=shoot&&dist<2.6;
   if(shoot&&b.cd<=0&&b.reload<=0){const w=st(it);
-    const err=D.err,dir=ad.clone(),rx_=-Math.cos(yawTo),rz_=Math.sin(yawTo);
+    const err=D.err*(.6+.8*(t.mob||0)),dir=ad.clone(),rx_=-Math.cos(yawTo),rz_=Math.sin(yawTo);
     dir.x+=rx_*ai.ex+gauss()*err*.35;dir.z+=rz_*ai.ex+gauss()*err*.35;dir.y+=ai.ey+gauss()*err*.35;dir.normalize();
     if(tryFire(b,eye,dir,it.id==='sn'?0:(w.spread||0)*.6)){b.cd=w.rate*D.rof;if(it.id==='sg')ai.pumpLock=now+W.sg.rate*D.rof;ai.aimH=Math.random()<D.head?1.64:1.15}}
 }
 
 /* ---------- Update ---------- */
-function tickEnt(e,dt){e.cd-=dt;
+function mobTick(e,dt){const a=e._av||(e._av={x:0,z:0}),q=Math.min(1,dt*2.6);a.x+=(e.vel.x-a.x)*q;a.z+=(e.vel.z-a.z)*q;
+  const m=e.veh?.9:Math.min(1,Math.hypot(e.vel.x,e.vel.z)/7)*.4+Math.min(1,Math.hypot(e.vel.x-a.x,e.vel.z-a.z)/7)*.8+(e.onGround?0:.3);e.mob=(e.mob||0)+(m-(e.mob||0))*Math.min(1,dt*4)}
+function tickEnt(e,dt){mobTick(e,dt);e.cd-=dt;
   if(e._bq>0){e._bt-=dt;if(e._bt<=0){const bw=W[cur(e).id];if(!e.alive||!bw||!bw.burst||e.reload>0||e.veh)e._bq=0;else{e._bt=bw.bint;e._bq--;e._inB=true;const cd=e.cd;e.cd=0;
     tryFire(e,e===player?cam.position.clone():V(e.pos.x,e.pos.y+1.6,e.pos.z),e===player?camDir():e._bd,e._bs);e._inB=false;e.cd=cd}}}if(e.reload>0){e.reload-=dt;if(e.reload<=0){e.reload=0;const it=e.rit;
     if(it&&cur(e)===it&&W[it.id]){const w=st(it),need=w.mag-it.mag,take=e.inf?need:Math.min(need,e.res[w.am]);it.mag+=take;if(!e.inf)e.res[w.am]-=take}}}
