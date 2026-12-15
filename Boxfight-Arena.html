@@ -2186,7 +2186,7 @@ function resFx(o,sub,win){if(wfx.on)return;wfx.on=true;const c=trCalc(o),el=$('w
   el.innerHTML=(win?'<div class="wf-rays"></div><div class="wf-conf">'+conf+'</div>':'')+'<div class="wf-head"><div class="wf-t">'+ttl+'</div><div class="wf-sub">'+(sub||'')+'</div></div>'+
     (c.rk&&c.P.length?'<div class="wf-card"><div class="wf-pw"><b class="wf-dv" id="wfdv">0</b><small>Trophäen</small></div>'+
       '<div class="wf-ps" id="wfp"></div><div class="wf-top"><span class="wf-cnt">'+TRS+'<b id="wfn">'+PROF.tr+'</b></span><div class="wf-bar"><i id="wfb"></i></div><span class="wf-goal" id="wfg"></span></div></div>'
-     :'<div class="wf-card wf-tst">Ohne Trophäen – Münzen gibt es trotzdem</div>');
+     :'');
   el.hidden=false;el.className=win?'win':'lose';requestAnimationFrame(()=>el.classList.add('in'));sfx(win?'win':'lose');
   const fin=d=>{wfx.dur=d;if(net.on&&!win)T(()=>{el.classList.remove('in');T(()=>{el.hidden=true},450)},d+5000)};
   if(!c.rk||!c.P.length){fin(2600);return}
