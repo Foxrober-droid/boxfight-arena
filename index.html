@@ -582,6 +582,8 @@ html.turbo .hov.pg{background:rgba(12,14,18,.74)!important}
 
 .el .n{color:#ff8a7a}#stseg{width:max-content;max-width:100%}
 
+.pmb.lv.pl small{color:#9ff0b0}.pml.up{color:var(--sun)}
+
 </style>
 </head>
 <body>
@@ -2534,18 +2536,19 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 function pause(){if(invOpen){invOpen=false;$('inv').hidden=true}paused=true;held.clear();mouse.l=mouse.r=false;$('menu').hidden=false;$('menu').classList.toggle('ig',inGame);if(inGame)paintPause();$('play').textContent='Weiter';$('play').disabled=false;$('newm').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
 function resume(){initAudio();if(AC&&AC.state==='suspended')AC.resume();if(!inGame){if(net.client)return;newMatch()}paused=false;$('menu').hidden=true;$('hud').hidden=false;lock()}
 $('play').onclick=resume;$('pmgo').onclick=$('pmno').onclick=resume;
-/* Match verlassen: entschieden = normales Ergebnis, schon raus = Platz zählt, sonst wie eine Niederlage */
+/* Match verlassen: entschieden = normales Ergebnis, schon raus = dieser Platz, sonst der Platz, den man gerade hätte */
 function quitSt(){if(state==='end'&&(gm==='br'||score.p>=WIN||score.b>=WIN))return{k:'fin'};if(!ents.includes(player))return{k:'watch'};
   const br=gm==='br',al=isDuo()?new Set(ents.filter(e=>e.alive).map(e=>e.team)).size:ents.filter(e=>e.alive).length;
   if(br&&!wr&&!player.alive){const pl=brPlace||al;return{k:'out',o:{br,place:pl,total:nTeams(),elims:player.elims}}}
-  const o=br?{br,wr,quit:1,place:Math.max(2,al),total:nTeams(),elims:player.elims}:{br,win:false,quit:1,rp:score.p,elims:score.p},c=trCalc(o);return{k:'quit',o,cost:c.rk?Math.min(-c.tr,PROF['tr'+c.K]):0,rk:c.rk}}
+  const o=br?{br,wr,quit:1,place:Math.max(2,al),total:nTeams(),elims:player.elims}:{br,win:false,quit:1,rp:score.p,elims:score.p},c=trCalc(o);return{k:'quit',o,d:c.rk?Math.max(c.tr,-PROF['tr'+c.K]):0,rk:c.rk}}
+const sgn=v=>v>0?'+'+v:v<0?'−'+-v:'±0';
 function paintPause(){const q=quitSt(),K=trKey(),rk=isRanked(),b=$('pmlv');$('pmmain').hidden=false;$('pmask').hidden=true;
   $('pmk').textContent=net.on?'Menü · das Match läuft weiter':'Pause';$('pmt').textContent=wr?'Waffenrennen':trName[K]+(duo?' Duo':'');
   $('pmr').innerHTML=rk?rankTr(K,PROF['tr'+K],54)+'<div><b>'+rankOf(PROF['tr'+K]).ti+'</b><span>'+TRS+PROF['tr'+K]+' · Ranked</span></div>':'<span>'+(wr?'Ohne Trophäen':'Testspiel · ohne Trophäen')+'</span>';
-  b.hidden=q.k==='fin'&&net.client;b.classList.toggle('ok',q.k==='fin');b.querySelector('b').textContent=q.k==='fin'?'Zum Ergebnis':'Match verlassen';
-  b.querySelector('small').textContent=q.k==='quit'?(q.rk?'zählt als Niederlage'+(q.cost?': −'+q.cost+' Trophäen':''):''):q.k==='out'?'Platz #'+q.o.place+' wird gewertet':''}
+  b.hidden=q.k==='fin'&&net.client;b.classList.toggle('ok',q.k==='fin');b.classList.toggle('pl',q.k==='quit'&&q.d>0);b.querySelector('b').textContent=q.k==='fin'?'Zum Ergebnis':'Match verlassen';
+  b.querySelector('small').textContent=q.k==='quit'?(q.rk?(q.o.br?'Platz #'+q.o.place:'Niederlage')+': '+sgn(q.d)+' Trophäen':''):q.k==='out'?'Platz #'+q.o.place+' wird gewertet':''}
 $('pmlv').onclick=()=>{const q=quitSt();if(q.k==='fin'){quitMatch();return}
-  $('pmq').innerHTML=(q.k==='quit'&&q.rk?'<div class="pml">'+TRS+'<b>−'+q.cost+'</b></div><p>Das Match zählt als Niederlage'+(q.cost?'':'. Unter 0 Trophäen fällst du nicht')+', und du bekommst keine Münzen.</p>':q.k==='quit'?'<p>Du bekommst für dieses Match keine Münzen.</p>':q.k==='out'?'<p>Du bist schon ausgeschieden. Platz #'+q.o.place+' wird ganz normal gewertet.</p>':'<p>Du schaust gerade nur zu.</p>')+
+  $('pmq').innerHTML=(q.k==='quit'&&q.rk?'<div class="pml'+(q.d>0?' up':'')+'">'+TRS+'<b>'+sgn(q.d)+'</b></div><p>'+(q.o.br?'Du wirst mit <b>Platz #'+q.o.place+'</b> von '+q.o.total+(isDuo()?' Teams':'')+(q.o.elims?' und '+q.o.elims+(q.o.elims>1?' Elims':' Elim'):'')+' gewertet.':'Das Match zählt als Niederlage'+(q.o.rp?' mit '+q.o.rp+(q.o.rp>1?' gewonnenen Runden':' gewonnener Runde'):'')+'.')+' Münzen gibt es beim Verlassen keine.</p>':q.k==='quit'?'<p>Du bekommst für dieses Match keine Münzen.</p>':q.k==='out'?'<p>Du bist schon ausgeschieden. Platz #'+q.o.place+' wird ganz normal gewertet.</p>':'<p>Du schaust gerade nur zu.</p>')+
     (net.host?'<p>Du bist der Host: Das Match endet für alle.</p>':net.client?'<p>Du verlässt damit auch die Party.</p>':'');
   $('pmmain').hidden=true;$('pmask').hidden=false};
 $('pmyes').onclick=()=>quitMatch();
@@ -2743,7 +2746,7 @@ setInterval(()=>{if(SO.on){const s=JSON.stringify([myTr(),soSt()]);if(s!==SO.sig
 const now_=()=>performance.now();
 // Einladung anzeigen (auch für einen geöffneten Party-Link)
 function showInv(m){SO.cur={...m,end:now_()+(m.n?60000:600000)};const p=$('invp');p.hidden=$('menu').hidden;
-  p.innerHTML=(m.n?rkLine(m.tr)+'<b>'+esc(m.n)+'</b><span>lädt dich in seine Party ein.</span>':'<b>Party '+esc(m.room)+'</b><span>Du hast einen Party-Link geöffnet.</span>')+(inGame?'<small>Dein laufendes Match wird dabei verlassen'+(isRanked()?' und zählt als Niederlage':'')+'.</small>':'')+'<div><button class="ghost sm" id="invn">Ablehnen</button><button class="clbtn" id="invy">Beitreten</button></div>';
+  p.innerHTML=(m.n?rkLine(m.tr)+'<b>'+esc(m.n)+'</b><span>lädt dich in seine Party ein.</span>':'<b>Party '+esc(m.room)+'</b><span>Du hast einen Party-Link geöffnet.</span>')+(inGame?'<small>Dein laufendes Match wird dabei verlassen'+(isRanked()?' und gewertet':'')+'.</small>':'')+'<div><button class="ghost sm" id="invn">Ablehnen</button><button class="clbtn" id="invy">Beitreten</button></div>';
   $('invn').onclick=()=>{SO.cur=null;p.hidden=true};$('invy').onclick=()=>{SO.cur=null;p.hidden=true;partyJoin(m.room)};
   if(m.n){try{sfx('chest',.5)}catch(e){}if($('menu').hidden)toast(m.n+' lädt dich in eine Party ein – öffne das Menü zum Annehmen')}}
 function partyJoin(room){if(inGame)quitMatch();if(net.on){netSend({t:'leave'});netReset('')}$('mpcode').value=room;SO.joining=true;openOv('ovMp');$('mpjoin').click()}
@@ -3008,8 +3011,8 @@ function showEnd(E){endOpen=true;const box=$('endbox');
   $('endok').onclick=()=>{endOpen=false;$('ovEnd').classList.remove('on');paintProg();if(pendGfx&&!net.on&&!inGame){location.reload();return}if(UPQ.length&&!$('ovUp').classList.contains('on'))nextUp();else setTimeout(showDaily,300)}}
 const PROG=1.25,tv=v=>Math.sign(v)*Math.round(Math.abs(v)/PROG); // Trophäen pro Ergebnis geteilt durch 1,25
 function trCalc(o){const rk=isRanked(),bf=!o.br,K=bf?'BF':zw?'ZW':'BR',P=[];
-  if(o.br){const pl=o.place||o.total;if(o.quit)P.push({t:'Match verlassen',v:tv(-8)});else{const eq=o.total>1?1+(pl-1)*9/(o.total-1):1;P.push({t:pl===1?'Sieg':'Platz '+pl,v:tv(eq<=1?30:eq<=2.5?20:eq<=3.5?14:eq<=5.5?8:eq<=7.5?2:-6)});if(o.elims)P.push({t:o.elims+(o.elims>1?' Eliminierungen':' Eliminierung'),v:tv(o.elims*2)})}}
-  else if(o.quit)P.push({t:'Match verlassen',v:tv(-8)});else if(o.win)P.push({t:'Sieg',v:tv(22)});else{P.push({t:'Niederlage',v:tv(-8)});if(o.rp)P.push({t:o.rp+(o.rp>1?' gewonnene Runden':' gewonnene Runde'),v:tv(o.rp*2)})}
+  if(o.br){const pl=o.place||o.total;const eq=o.total>1?1+(pl-1)*9/(o.total-1):1;P.push({t:pl===1?'Sieg':'Platz '+pl,v:tv(eq<=1?30:eq<=2.5?20:eq<=3.5?14:eq<=5.5?8:eq<=7.5?2:-6)});if(o.elims)P.push({t:o.elims+(o.elims>1?' Eliminierungen':' Eliminierung'),v:tv(o.elims*2)})}
+  else if(o.win)P.push({t:'Sieg',v:tv(22)});else{P.push({t:'Niederlage',v:tv(-8)});if(o.rp)P.push({t:o.rp+(o.rp>1?' gewonnene Runden':' gewonnene Runde'),v:tv(o.rp*2)})}
   let tr=P.reduce((a,p)=>a+p.v,0);const cur=PROF['tr'+K];if(tr<0){const pen=tv(Math.floor(cur/250)*2);if(pen){tr-=pen;P.push({t:'Liga-Abzug',v:-pen})}}
   if(!rk){tr=0;P.length=0}return{K,tr,P,rk}}
 function award(o){runClr();const c=trCalc(o),rk=c.rk,bf=!o.br,K=c.K,tr=c.tr;
@@ -3017,7 +3020,7 @@ function award(o){runClr();const c=trCalc(o),rk=c.rk,bf=!o.br,K=c.K,tr=c.tr;
   PROF['tr'+K]=Math.max(0,PROF['tr'+K]+tr);PROF['best'+K]=Math.max(PROF['best'+K]||0,PROF['tr'+K]);
   const d=PROF['tr'+K]-trA;PROF.tr=PROF.trBR+PROF.trBF+PROF.trZW;PROF.best=Math.max(PROF.best,PROF.tr);
   PROF.games++;PROF.elims+=o.elims||0;if(o.win||(o.br&&o.place===1))PROF.wins++;
-  {const M=o.wr?'WR':K,A=PROF.st||(PROF.st={}),s=A[M]||(A[M]={g:0,w:0,e:0,mx:0,bp:0}),T=PROF.tot||(PROF.tot={});s.g++;s.e+=o.elims||0;s.mx=Math.max(s.mx,o.elims||0);if(o.win||o.br&&o.place===1)s.w++;if(o.br&&!o.quit)s.bp=s.bp?Math.min(s.bp,o.place||99):o.place||0;for(const k in MS)T[k]=Math.round(((T[k]||0)+MS[k])*10)/10}
+  {const M=o.wr?'WR':K,A=PROF.st||(PROF.st={}),s=A[M]||(A[M]={g:0,w:0,e:0,mx:0,bp:0}),T=PROF.tot||(PROF.tot={});s.g++;s.e+=o.elims||0;s.mx=Math.max(s.mx,o.elims||0);if(o.win||o.br&&o.place===1)s.w++;if(o.br)s.bp=s.bp?Math.min(s.bp,o.place||99):o.place||0;for(const k in MS)T[k]=Math.round(((T[k]||0)+MS[k])*10)/10}
   const rk1=rankOf(PROF['tr'+K]),rup=rk&&rk1.lv>rk0.lv?{K,t:PROF['tr'+K],ti:rk1.ti}:null;
   pgDay();const won=!o.quit&&!!(o.win||(o.br&&o.place===1));o.won=won;const f0=roadFr(best0),lines=[];
   let co=15+(o.elims||0)*6+(won?50:0)+(o.br?Math.max(0,(o.total||1)-(o.place||1))*2:(o.rp||0)*5);if(!rk)co=Math.round(co*.5);if(o.quit)co=0;const base=co;if(co)lines.push({t:'Münzen',v:'+'+base,c:'y'});
@@ -3029,7 +3032,7 @@ function award(o){runClr();const c=trCalc(o),rk=c.rk,bf=!o.br,K=c.K,tr=c.tr;
   setTimeout(paintProf,60);const nNew=ROAD.filter(r=>r[0]>best0&&r[0]<=PROF.best).length;roadSync();if(net.client)sendPr();
   if(!wo0&&wrOpen()){lines.push({t:'🔫 Neuer Spielmodus: Waffenrennen',v:'Frei!',c:'y',bon:1});paintMode()}
   if(rk&&d)lines.unshift({t:'Trophäen ('+trName[K]+')',v:d>0?'+'+d:'−'+-d,c:d<0?'n':'y'});
-  const head=o.quit?'Match verlassen':o.br?(won?'Sieg!':'Platz #'+(o.place||o.total)):(won?'Sieg!':'Niederlage'),sub=(o.late?'Dein letztes Match · ':'')+(o.quit?trName[K]+' · zählt als Niederlage':o.br?(wr?'Waffenrennen · ':zw?'Zonenkrieg · ':'')+'von '+o.total+(isDuo()?' Teams':'')+' · '+(o.elims||0)+' Elims':(o.rp||0)+' Runden gewonnen'+(rk?'':' · Testspiel'));
+  const head=o.quit?'Match verlassen':o.br?(won?'Sieg!':'Platz #'+(o.place||o.total)):(won?'Sieg!':'Niederlage'),sub=(o.late?'Dein letztes Match · ':'')+(o.quit?trName[K]+' · '+(o.br?'Platz #'+o.place+' von '+o.total+' · '+(o.elims||0)+' Elims':'zählt als Niederlage'):o.br?(wr?'Waffenrennen · ':zw?'Zonenkrieg · ':'')+'von '+o.total+(isDuo()?' Teams':'')+' · '+(o.elims||0)+' Elims':(o.rp||0)+' Runden gewonnen'+(rk?'':' · Testspiel'));
   if(o.quit&&!rk){paintProg();if(pendGfx&&!net.on)location.reload();return}
   setTimeout(()=>{paintProg();showEnd({rup,won,head,sub,lines,qs,nr:nNew,f0:nNew?0:f0,f1:roadFr(PROF.best),nt:(()=>{const nx=roadNx(PROF.best);return nx?'Noch '+(nx[0]-PROF.best)+' Trophäen bis '+rName(nx[1]):'Alle Belohnungen freigeschaltet'})()})},700)}
 {const _ss=skinSave;skinSave=function(){_ss();paintLocker();$('hskin').textContent=SKV[SKIN.v]}}
@@ -3775,7 +3778,7 @@ function mpStart(send){net.name=(CS.name||$('mpname').value||'').trim().slice(0,
 $('mphost').onclick=()=>mpStart(()=>netSend({t:'host',name:net.name}));
 $('mpjoin').onclick=()=>{const c=$('mpcode').value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){mpInfo('Der Code hat 4 Buchstaben.');return}mpStart(()=>netSend({t:'join',code:c,name:net.name}))};
 $('mpcode').onkeydown=e=>{if(e.key==='Enter')$('mpjoin').click()};
-$('mpleave').onclick=()=>{if(inGame){const q=quitSt();if(q.cost&&!confirm('Das laufende Match zählt dann als Niederlage (−'+q.cost+' Trophäen). Trotzdem verlassen?'))return;quitMatch();if(!net.on)return}netSend({t:'leave'});netReset('')};
+$('mpleave').onclick=()=>{if(inGame){const q=quitSt();if(q.k==='quit'&&q.rk&&!confirm('Das laufende Match wird dann gewertet ('+(q.o.br?'Platz #'+q.o.place:'Niederlage')+', '+sgn(q.d)+' Trophäen). Trotzdem verlassen?'))return;quitMatch();if(!net.on)return}netSend({t:'leave'});netReset('')};
 $('mpcopy').onclick=()=>{net._copied=true;net._newT=0;setTimeout(mpUI,0);const v=$('mplink').value,ok=()=>mpInfo('Link kopiert. Schick ihn deinen Freunden.'),old=()=>{$('mplink').select();try{document.execCommand('copy')}catch(e){}ok()};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(v).then(ok,old);else old()};
 try{$('mpname').value=$('usrn').value=localStorage.getItem('bfa_name')||''}catch(e){}
