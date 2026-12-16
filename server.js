@@ -42,6 +42,8 @@ const server = http.createServer((req, res) => {
     saveApi(req, res, u);
   } else if (u === '/api/account' || u === '/api/login' || u === '/api/rename') {
     accountApi(req, res, u);
+  } else if (u === '/api/players' || u.startsWith('/api/player/')) {
+    playersApi(req, res, u);
   } else if (u === '/health') {
     res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok');
   } else {
@@ -86,6 +88,9 @@ if (process.env.DATABASE_URL) {
       async userDel(uid) { await q('DELETE FROM bfa_users WHERE uid = $1', [uid]); },
       async userRename(uid, name, key) { try { const r = await q('UPDATE bfa_users SET name = $2, key = $3 WHERE uid = $1', [uid, name, key]); return r.rowCount === 1; } catch (e) { if (e.code === '23505') return false; throw e; } },
       async friends(uid) { const r = await q(`SELECT f.a, f.st, u.uid, u.name, s.data->'prof'->'trBR' AS br, s.data->'prof'->'trBF' AS bf, s.data->'prof'->'trZW' AS zw FROM bfa_friends f JOIN bfa_users u ON u.uid = CASE WHEN f.a = $1 THEN f.b ELSE f.a END LEFT JOIN bfa_saves s ON s.code = u.code WHERE f.a = $1 OR f.b = $1`, [uid]); return r.rows.map(x => ({ uid: x.uid, name: x.name, st: +x.st, mine: x.a === uid, tr: [x.br, x.bf, x.zw] })); },
+      // Alle Konten mit den Zahlen für die Spielerliste (der Sicherheitscode bleibt hier)
+      async players() { const r = await q(`SELECT u.uid, u.name, s.updated, ${['tr', 'trBR', 'trBF', 'trZW', 'games', 'wins', 'elims'].map(k => `s.data->'prof'->'${k}' AS "${k}"`).join(', ')} FROM bfa_users u LEFT JOIN bfa_saves s ON s.code = u.code ORDER BY u.created LIMIT 5000`); return r.rows.map(x => ({ uid: x.uid, name: x.name, prof: x, updated: +new Date(x.updated) || 0 })); },
+      async player(uid) { const r = await q(`SELECT u.uid, u.name, s.updated, s.data->'prof' AS prof, s.data->'pg'->'eqT' AS title FROM bfa_users u LEFT JOIN bfa_saves s ON s.code = u.code WHERE u.uid = $1`, [uid]); const x = r.rows[0]; return x ? { uid: x.uid, name: x.name, prof: x.prof, title: x.title, updated: +new Date(x.updated) || 0 } : null; },
       async frPut(a, b, st) { await q('INSERT INTO bfa_friends (a, b, st) VALUES ($1, $2, $3) ON CONFLICT (a, b) DO UPDATE SET st = $3', [a, b, st]); },
       async frDel(a, b) { await q('DELETE FROM bfa_friends WHERE (a = $1 AND b = $2) OR (a = $2 AND b = $1)', [a, b]); }
     };
@@ -98,6 +103,8 @@ if (process.env.DATABASE_URL) {
     async userDel(uid) { us.delete(uid); },
     async userRename(uid, name, key) { for (const x of us.values()) if (x.key === key && x.uid !== uid) return false; const u = us.get(uid); if (!u) return false; u.name = name; u.key = key; return true; },
     async friends(uid) { const o = []; for (const f of fr.values()) if (f.a === uid || f.b === uid) { const u = us.get(f.a === uid ? f.b : f.a); const p = u && mem.get(u.code)?.data.prof || {}; if (u) o.push({ uid: u.uid, name: u.name, st: f.st, mine: f.a === uid, tr: [p.trBR, p.trBF, p.trZW] }); } return o; },
+    async players() { return [...us.values()].map(u => { const s = mem.get(u.code); return { uid: u.uid, name: u.name, prof: s && s.data.prof, updated: s ? s.updated : 0 }; }); },
+    async player(uid) { const u = us.get(uid), s = u && mem.get(u.code); return u ? { uid, name: u.name, prof: s && s.data.prof, title: s && s.data.pg && s.data.pg.eqT, updated: s ? s.updated : 0 } : null; },
     async frPut(a, b, st) { fr.set(a + '|' + b, { a, b, st }); },
     async frDel(a, b) { fr.delete(a + '|' + b); fr.delete(b + '|' + a); },
     async create(code, data) { if (mem.has(code)) return false; mem.set(code, { data: JSON.parse(data), updated: Date.now() }); return true; },
@@ -220,6 +227,32 @@ async function social(c, m) {
     const to = connsOf(m.u); if (!to.length) return say('Dieser Spieler ist nicht mehr online.');
     c.inv.set(m.u, t); for (const x of to) send(x, { t: 'inv', u: u.uid, n: u.name, tr: u.tr, room: room.code }); say('Einladung an ' + to[0].user.name + ' geschickt.');
   }
+}
+
+/* ---------- Spielerliste und Statistik anderer Spieler ---------- */
+// Nur Zahlen und der Titel gehen raus – nie der Sicherheitscode oder der ganze Spielstand.
+const pos = v => Math.max(0, Math.min(1e9, Math.round((+v || 0) * 10) / 10)), pick = (o, ks) => { const r = {}; o = o && typeof o === 'object' ? o : {}; for (const k of ks) r[k] = pos(o[k]); return r; };
+const trs = p => p && p.trBR == null ? [pos(p.tr), 0, 0] : [pos(p && p.trBR), pos(p && p.trBF), pos(p && p.trZW)];
+let plList = null, plAt = 0, plRun = null;
+function playersApi(req, res, u) {
+  if (req.method !== 'GET') return json(res, 405, { err: 'Nicht erlaubt.' });
+  if (limited('p|' + ipOf(req))) return json(res, 429, { err: 'Zu viele Anfragen – bitte kurz warten.' });
+  if (!store) return json(res, 503, { err: 'Die Spielerliste gibt es nur auf der Online-Seite.' });
+  (async () => {
+    if (u === '/api/players') {
+      // höchstens alle 30 Sekunden neu aus der Datenbank lesen
+      if (!plList || Date.now() - plAt > 30000) {
+        plRun = plRun || store.players().then(l => { plList = l.map(x => { const p = x.prof || {}; return { u: x.uid, n: x.name, t: trs(p), g: pos(p.games), w: pos(p.wins), e: pos(p.elims), s: x.updated }; }); plAt = Date.now(); }).finally(() => { plRun = null; });
+        await plRun;
+      }
+      return json(res, 200, { l: plList });
+    }
+    const uid = u.slice('/api/player/'.length), x = /^[0-9a-f]{6,40}$/.test(uid) ? await store.player(uid) : null;
+    if (!x) return json(res, 404, { err: 'Diesen Spieler gibt es nicht.' });
+    const p = x.prof && typeof x.prof === 'object' ? x.prof : {}, t = trs(p), st = {};
+    for (const m of ['BR', 'BF', 'ZW', 'WR']) st[m] = pick(p.st && p.st[m], ['g', 'w', 'e', 'mx', 'bp']);
+    json(res, 200, { u: x.uid, n: x.name, s: x.updated, title: typeof x.title === 'string' ? x.title.slice(0, 40) : '', prof: { ...pick(p, ['best', 'bestBR', 'bestBF', 'bestZW', 'games', 'wins', 'elims']), trBR: t[0], trBF: t[1], trZW: t[2], tr: t[0] + t[1] + t[2], st, tot: pick(p.tot, ['hits', 'shots', 'hs', 'dmg', 'build', 'chest', 'time']) } });
+  })().catch(e => { log('Spielerliste: ' + (e && e.message)); json(res, 500, { err: 'Die Datenbank antwortet gerade nicht. Versuch es gleich nochmal.' }); });
 }
 
 function saveApi(req, res, u) {
