@@ -40,6 +40,8 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify({ tunnel: tunnelUrl, tunnelState: CLOUD ? 'cloud' : tunnelState, lan: CLOUD ? [] : lanUrls(), port: PORT, cloud: CLOUD, url: PUBLIC_URL, saves: !!store }));
   } else if (u === '/api/save' || u.startsWith('/api/save/')) {
     saveApi(req, res, u);
+  } else if (u === '/api/account' || u === '/api/login' || u === '/api/rename') {
+    accountApi(req, res, u);
   } else if (u === '/health') {
     res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok');
   } else {
@@ -59,7 +61,10 @@ if (process.env.DATABASE_URL) {
     // Tabelle anlegen; schlägt das fehl (Datenbank wacht gerade auf, Netz-Aussetzer),
     // wird es bei der nächsten Anfrage erneut versucht statt bis zum Neustart kaputt zu bleiben.
     let readyP = null;
-    const ensure = () => readyP || (readyP = pool.query('CREATE TABLE IF NOT EXISTS bfa_saves (code text PRIMARY KEY, data jsonb NOT NULL, created timestamptz NOT NULL DEFAULT now(), updated timestamptz NOT NULL DEFAULT now())')
+    const ensure = () => readyP || (readyP = pool.query(`CREATE TABLE IF NOT EXISTS bfa_saves (code text PRIMARY KEY, data jsonb NOT NULL, created timestamptz NOT NULL DEFAULT now(), updated timestamptz NOT NULL DEFAULT now());
+      CREATE TABLE IF NOT EXISTS bfa_users (uid text PRIMARY KEY, name text NOT NULL, key text NOT NULL UNIQUE, code text NOT NULL UNIQUE, created timestamptz NOT NULL DEFAULT now());
+      CREATE TABLE IF NOT EXISTS bfa_friends (a text NOT NULL, b text NOT NULL, st smallint NOT NULL DEFAULT 0, PRIMARY KEY (a, b));
+      CREATE INDEX IF NOT EXISTS bfa_friends_b ON bfa_friends (b)`)
       .then(() => log('Datenbank bereit – Online-Speichern ist an.'))
       .catch(e => { readyP = null; log('Datenbank nicht erreichbar: ' + e.message); throw e; }));
     ensure().catch(() => { });
@@ -74,12 +79,27 @@ if (process.env.DATABASE_URL) {
     store = {
       async create(code, data) { const r = await q('INSERT INTO bfa_saves (code, data) VALUES ($1, $2) ON CONFLICT DO NOTHING', [code, data]); return r.rowCount === 1; },
       async get(code) { const r = await q('SELECT data, updated FROM bfa_saves WHERE code = $1', [code]); return r.rows[0] ? { data: r.rows[0].data, updated: +new Date(r.rows[0].updated) } : null; },
-      async put(code, data) { const r = await q('UPDATE bfa_saves SET data = $2, updated = now() WHERE code = $1', [code, data]); return r.rowCount === 1; }
+      async put(code, data) { const r = await q('UPDATE bfa_saves SET data = $2, updated = now() WHERE code = $1', [code, data]); return r.rowCount === 1; },
+      async userBy(col, v) { if (!['uid', 'key', 'code'].includes(col)) return null; const r = await q(`SELECT uid, name, key, code FROM bfa_users WHERE ${col} = $1`, [v]); return r.rows[0] || null; },
+      // false = Name oder Code ist schon vergeben
+      async userAdd(u) { const r = await q('INSERT INTO bfa_users (uid, name, key, code) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING', [u.uid, u.name, u.key, u.code]); if (r.rowCount === 1) return true; const x = await this.userBy('key', u.key); return !!x && x.uid === u.uid; },
+      async userDel(uid) { await q('DELETE FROM bfa_users WHERE uid = $1', [uid]); },
+      async userRename(uid, name, key) { try { const r = await q('UPDATE bfa_users SET name = $2, key = $3 WHERE uid = $1', [uid, name, key]); return r.rowCount === 1; } catch (e) { if (e.code === '23505') return false; throw e; } },
+      async friends(uid) { const r = await q(`SELECT f.a, f.st, u.uid, u.name, s.data->'prof'->'trBR' AS br, s.data->'prof'->'trBF' AS bf, s.data->'prof'->'trZW' AS zw FROM bfa_friends f JOIN bfa_users u ON u.uid = CASE WHEN f.a = $1 THEN f.b ELSE f.a END LEFT JOIN bfa_saves s ON s.code = u.code WHERE f.a = $1 OR f.b = $1`, [uid]); return r.rows.map(x => ({ uid: x.uid, name: x.name, st: +x.st, mine: x.a === uid, tr: [x.br, x.bf, x.zw] })); },
+      async frPut(a, b, st) { await q('INSERT INTO bfa_friends (a, b, st) VALUES ($1, $2, $3) ON CONFLICT (a, b) DO UPDATE SET st = $3', [a, b, st]); },
+      async frDel(a, b) { await q('DELETE FROM bfa_friends WHERE (a = $1 AND b = $2) OR (a = $2 AND b = $1)', [a, b]); }
     };
   }
 } else if (process.env.BFA_MEMSAVE) {
-  const mem = new Map();
+  const mem = new Map(), us = new Map(), fr = new Map();
   store = {
+    async userBy(col, v) { for (const u of us.values()) if (u[col] === v) return { ...u }; return null; },
+    async userAdd(u) { for (const x of us.values()) if (x.key === u.key || x.code === u.code) return false; us.set(u.uid, { ...u }); return true; },
+    async userDel(uid) { us.delete(uid); },
+    async userRename(uid, name, key) { for (const x of us.values()) if (x.key === key && x.uid !== uid) return false; const u = us.get(uid); if (!u) return false; u.name = name; u.key = key; return true; },
+    async friends(uid) { const o = []; for (const f of fr.values()) if (f.a === uid || f.b === uid) { const u = us.get(f.a === uid ? f.b : f.a); const p = u && mem.get(u.code)?.data.prof || {}; if (u) o.push({ uid: u.uid, name: u.name, st: f.st, mine: f.a === uid, tr: [p.trBR, p.trBF, p.trZW] }); } return o; },
+    async frPut(a, b, st) { fr.set(a + '|' + b, { a, b, st }); },
+    async frDel(a, b) { fr.delete(a + '|' + b); fr.delete(b + '|' + a); },
     async create(code, data) { if (mem.has(code)) return false; mem.set(code, { data: JSON.parse(data), updated: Date.now() }); return true; },
     async get(code) { return mem.get(code) || null; },
     async put(code, data) { if (!mem.has(code)) return false; mem.set(code, { data: JSON.parse(data), updated: Date.now() }); return true; }
@@ -94,6 +114,114 @@ const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'applic
 function readBody(req, cb) { let n = 0; const parts = []; req.on('data', d => { n += d.length; if (n > SAVE_MAX + 2000) { req.destroy(); return; } parts.push(d); }); req.on('end', () => { try { cb(JSON.parse(Buffer.concat(parts).toString('utf8') || '{}')); } catch (e) { cb(null); } }); req.on('error', () => cb(null)); }
 const saveCode = () => { let c = ''; for (let i = 0; i < 8; i++) c += SAVE_CHARS[crypto.randomInt(SAVE_CHARS.length)]; return c; };
 const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+/* ---------- Konten: Benutzername + Sicherheitscode (= Speichercode) ---------- */
+// Anzeigename säubern: 3–14 Zeichen, Buchstaben, Ziffern, Leerzeichen, Punkt, Strich, Unterstrich. null = ungültig
+function userName(s) { const n = String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim(); return /^[\p{L}\p{N}_.\- ]{3,14}$/u.test(n) && /[\p{L}\p{N}]/u.test(n) ? n : null; }
+const userKey = n => n.toLowerCase().replace(/[\s_.\-]/g, '');
+const RESERVED = new Set(['spieler', 'gast', 'admin', 'host', 'bot', 'server', 'system']);
+const NAME_ERR = 'Der Benutzername braucht 3 bis 14 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt oder Strich.', TAKEN = 'Dieser Benutzername ist schon vergeben.';
+const newUid = () => crypto.randomBytes(6).toString('hex');
+const made = new Map(); // neue Konten je Adresse: höchstens 15 pro Stunde
+setInterval(() => { const t = Date.now(); for (const [k, v] of made) if (t - v.t > 3600000) made.delete(k); }, 600000).unref();
+function accountApi(req, res, u) {
+  const ip = ipOf(req);
+  if (req.method !== 'POST') return json(res, 405, { err: 'Nicht erlaubt.' });
+  if (limited(ip)) return json(res, 429, { err: 'Zu viele Anfragen – bitte kurz warten.' });
+  if (!store) return json(res, 503, { err: 'Konten sind auf diesem Server nicht eingerichtet.' });
+  readBody(req, async b => {
+    try {
+      if (!b) return json(res, 400, { err: 'Ungültige Anfrage.' });
+      const name = userName(b.name), key = name && userKey(name);
+      if (!name || key.length < 2) return json(res, 400, { err: NAME_ERR });
+      if (u !== '/api/login' && RESERVED.has(key)) return json(res, 409, { err: 'Diesen Namen kannst du nicht nehmen.' });
+      if (u === '/api/account') {
+        const d = b.data && typeof b.data === 'object' ? JSON.stringify(b.data) : null;
+        if (!d || d.length > SAVE_MAX) return json(res, 400, { err: 'Ungültiger Spielstand.' });
+        const m = made.get(ip) || { t: Date.now(), n: 0 }; if (m.n >= 15) return json(res, 429, { err: 'Zu viele neue Konten – versuch es später nochmal.' });
+        if (await store.userBy('key', key)) return json(res, 409, { err: TAKEN });
+        const uid = newUid(); let code = '';
+        for (let i = 0; i < 5 && !code; i++) { const c = saveCode(); if (await store.create(c, d)) code = c; }
+        if (!code) return json(res, 500, { err: 'Kein Code frei.' });
+        if (!(await store.userAdd({ uid, name, key, code }))) return json(res, 409, { err: TAKEN });
+        m.n++; made.set(ip, m); log('Neues Konto angelegt');
+        return json(res, 200, { code, uid, name, updated: Date.now() });
+      }
+      const code = normCode(b.code), bad = () => { limited(ip, true); json(res, 403, { err: 'Benutzername und Sicherheitscode passen nicht zusammen.' }); };
+      if (code.length !== 8) return bad();
+      const sv = await store.get(code); if (!sv) return bad();
+      let me = await store.userBy('code', code);
+      if (u === '/api/login') {
+        if (me && me.key !== key) return bad();
+        // Alter Speichercode ohne Konto: der eingegebene Name wird jetzt sein Benutzername
+        if (!me) { if (RESERVED.has(key)) return json(res, 409, { err: 'Diesen Namen kannst du nicht nehmen.' }); me = { uid: newUid(), name, key, code }; if (!(await store.userAdd(me))) return json(res, 409, { err: TAKEN + ' Zu deinem Code gehört noch kein Name – such dir einen anderen aus.' }); }
+        return json(res, 200, { code, uid: me.uid, name: me.name, data: sv.data, updated: sv.updated });
+      }
+      // /api/rename: Namen ändern oder einem alten Code erstmals einen Namen geben
+      if (me) { if (!(await store.userRename(me.uid, name, key))) return json(res, 409, { err: TAKEN }); }
+      else { me = { uid: newUid(), name, key, code }; if (!(await store.userAdd(me))) return json(res, 409, { err: TAKEN }); }
+      for (const c of conns) if (c.user && c.user.uid === me.uid) c.user.name = name;
+      presence();
+      json(res, 200, { uid: me.uid, name });
+      store.friends(me.uid).then(l => Promise.all(l.map(f => pushFriends(f.uid)))).catch(() => { });
+    } catch (e) { log('Konto-Fehler: ' + (e && e.message)); json(res, 500, { err: 'Die Datenbank antwortet gerade nicht. Versuch es gleich nochmal.' }); }
+  });
+}
+
+/* ---------- Wer ist online, Freunde, Einladungen ---------- */
+// Jede Seite hält dafür eine eigene Verbindung offen; angemeldet wird sie mit dem Sicherheitscode.
+let presT = null;
+function onlineList() {
+  const m = new Map();
+  for (const c of conns) if (c.user && !c.closed) { const o = m.get(c.user.uid); if (!o || c.user.at > o.at) m.set(c.user.uid, c.user); }
+  return [...m.values()].slice(0, 300).map(u => ({ u: u.uid, n: u.name, t: u.tr, s: u.st }));
+}
+function presence() { if (presT) return; presT = setTimeout(() => { presT = null; const l = onlineList(), s = JSON.stringify({ t: 'on', l }); for (const c of conns) if (c.user) sendRaw(c, s); }, 500); }
+const connsOf = uid => [...conns].filter(c => c.user && c.user.uid === uid && !c.closed);
+async function pushFriends(uid) {
+  const cs = connsOf(uid); if (!cs.length) return;
+  const f = await store.friends(uid), p = x => ({ u: x.uid, n: x.name, t: trOf(x.tr) }), s = JSON.stringify({ t: 'fr', f: f.filter(x => x.st === 1).map(p), i: f.filter(x => !x.st && !x.mine).map(p), o: f.filter(x => !x.st && x.mine).map(p) });
+  for (const c of cs) sendRaw(c, s);
+}
+const trOf = a => [0, 1, 2].map(i => Math.max(0, Math.min(99999, Math.floor(+(Array.isArray(a) ? a[i] : 0)) || 0)));
+const stOf = s => ['m', 'g', 'p'].includes(s) ? s : 'm';
+async function social(c, m) {
+  const say = msg => send(c, { t: 'smsg', msg });
+  if (m.t === 'hi') {
+    if (!store) return;
+    if (limited(c.ip)) return send(c, { t: 'hierr', retry: 1 });
+    const code = normCode(m.code), me = code.length === 8 ? await store.userBy('code', code) : null;
+    if (!me) { limited(c.ip, true); return send(c, { t: 'hierr' }); }
+    if (c.closed) return;
+    c.user = { uid: me.uid, name: me.name, tr: trOf(m.tr), st: stOf(m.st), at: Date.now() };
+    send(c, { t: 'me', uid: me.uid, name: me.name }); presence(); await pushFriends(me.uid).catch(e => log('Freundesliste: ' + e.message)); return;
+  }
+  const u = c.user; if (!u) return;
+  if (m.t === 'st') { u.tr = trOf(m.tr); u.st = stOf(m.st); u.at = Date.now(); presence(); return; }
+  if (m.t === 'fr') {
+    const t = Date.now(); if (t - (c.frT || 0) > 60000) { c.frT = t; c.frN = 0; } if (++c.frN > 30) return say('Etwas langsamer bitte.');
+    let o = null;
+    if (m.a === 'add' && m.name != null) { const n = userName(m.name); o = n && await store.userBy('key', userKey(n)); if (!o) return say('Diesen Benutzernamen gibt es nicht.'); }
+    else o = typeof m.u === 'string' && m.u.length < 40 ? await store.userBy('uid', m.u) : null;
+    if (!o) return; if (o.uid === u.uid) return say('Das bist du selbst.');
+    const all = await store.friends(u.uid), cur = all.find(x => x.uid === o.uid);
+    if (m.a === 'add' || m.a === 'ok') {
+      if (cur && cur.st === 1) return say('Ihr seid schon befreundet.');
+      if (cur && !cur.mine) { await store.frPut(o.uid, u.uid, 1); say('Du bist jetzt mit ' + o.name + ' befreundet.'); for (const x of connsOf(o.uid)) send(x, { t: 'smsg', msg: u.name + ' hat deine Anfrage angenommen.' }); }
+      else if (m.a === 'ok') return;
+      else if (cur) return say('Deine Anfrage an ' + o.name + ' läuft schon.');
+      else { if (all.length >= 150) return say('Deine Freundesliste ist voll.'); await store.frPut(u.uid, o.uid, 0); say('Anfrage an ' + o.name + ' geschickt.'); for (const x of connsOf(o.uid)) send(x, { t: 'smsg', msg: u.name + ' möchte mit dir befreundet sein.' }); }
+    } else if (m.a === 'rm') { if (!cur) return; await store.frDel(u.uid, o.uid); }
+    else return;
+    await Promise.all([pushFriends(u.uid), pushFriends(o.uid)]); return;
+  }
+  if (m.t === 'inv') {
+    const room = rooms.get(String(m.room || '').toUpperCase()); if (!room || typeof m.u !== 'string' || m.u === u.uid) return;
+    const t = Date.now(); c.inv = c.inv || new Map(); if (t - (c.inv.get(m.u) || 0) < 8000) return say('Du hast gerade erst eingeladen – warte kurz.');
+    const to = connsOf(m.u); if (!to.length) return say('Dieser Spieler ist nicht mehr online.');
+    c.inv.set(m.u, t); for (const x of to) send(x, { t: 'inv', u: u.uid, n: u.name, tr: u.tr, room: room.code }); say('Einladung an ' + to[0].user.name + ' geschickt.');
+  }
+}
+
 function saveApi(req, res, u) {
   const ip = ipOf(req);
   if (limited(ip)) return json(res, 429, { err: 'Zu viele Anfragen – bitte kurz warten.' });
@@ -106,7 +234,7 @@ function saveApi(req, res, u) {
     try { for (let i = 0; i < 5; i++) { const c = saveCode(); if (await store.create(c, d)) { log('Neuer Speichercode angelegt'); return json(res, 200, { code: c, updated: Date.now() }); } } json(res, 500, { err: 'Kein Code frei.' }); } catch (e) { fail(e); }
   });
   if (code.length !== 8) { limited(ip, true); return json(res, 404, { err: 'Diesen Code gibt es nicht.' }); }
-  if (m === 'GET') return (async () => { try { const r = await store.get(code); if (!r) { limited(ip, true); return json(res, 404, { err: 'Diesen Code gibt es nicht.' }); } json(res, 200, r); } catch (e) { fail(e); } })();
+  if (m === 'GET') return (async () => { try { const r = await store.get(code); if (!r) { limited(ip, true); return json(res, 404, { err: 'Diesen Code gibt es nicht.' }); } const me = await store.userBy('code', code); json(res, 200, { ...r, name: me ? me.name : '', uid: me ? me.uid : '' }); } catch (e) { fail(e); } })();
   if (m === 'PUT' || m === 'POST') return readBody(req, async b => {
     const d = b && b.data && typeof b.data === 'object' ? JSON.stringify(b.data) : null;
     if (!d || d.length > SAVE_MAX) return json(res, 400, { err: 'Ungültiger Spielstand.' });
@@ -157,10 +285,10 @@ server.on('upgrade', (req, sock) => {
   const acc = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + acc + '\r\n\r\n');
   sock.setNoDelay(true);
-  const c = { sock, id: nextId++, buf: Buffer.alloc(0), frag: [], room: null, isHost: false, name: '', closed: false, n: 0, t: Date.now() };
+  const c = { sock, id: nextId++, buf: Buffer.alloc(0), frag: [], room: null, isHost: false, name: '', closed: false, n: 0, t: Date.now(), ip: ipOf(req), user: null };
   conns.add(c); sock.on('close', () => conns.delete(c));
   sock.on('data', d => { c.buf = Buffer.concat([c.buf, d]); parse(c); });
-  const bye = () => { if (!c.closed) { c.closed = true; leave(c); } };
+  const bye = () => { if (!c.closed) { c.closed = true; leave(c); if (c.user) { c.user = null; presence(); } } };
   sock.on('close', bye); sock.on('end', bye); sock.on('error', bye);
 });
 
@@ -193,6 +321,11 @@ function onMsg(c, s) {
   let m; try { m = JSON.parse(s); } catch (e) { return; }
   if (!m || typeof m !== 'object') return;
   if (m.t === 'ping') { send(c, { t: 'pong', ts: +m.ts || 0 }); return; }
+  if (m.t === 'hi' || m.t === 'st' || m.t === 'fr' || m.t === 'inv') {
+    // nacheinander abarbeiten, damit schnelle Klicks sich nicht überholen
+    if (store) c.q = (c.q || Promise.resolve()).then(() => social(c, m)).catch(e => { log('Online-Fehler: ' + (e && e.message)); send(c, m.t === 'hi' ? { t: 'hierr', retry: 1 } : { t: 'smsg', msg: 'Das hat gerade nicht geklappt. Versuch es nochmal.' }); });
+    return;
+  }
   if (m.t === 'host') {
     if (rooms.size >= MAX_ROOMS) { send(c, { t: 'err', msg: 'Der Server ist gerade voll. Versuch es gleich nochmal.' }); return; }
     leave(c); const code = newCode();
