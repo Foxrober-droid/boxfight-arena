@@ -746,7 +746,7 @@ html.turbo .hov.pg{background:rgba(12,14,18,.74)!important}
 <script>
 {
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-const S=4,GRAV=26,PR=0.38,STEP=0.5,CONEH=2,ARENA=60,MAP=200,COST=10,PHP=150,WIN=3,JUMP=8.4,PROT=1,GR=42;
+const S=4,GRAV=26,PR=0.38,STEP=0.5,ARENA=60,MAP=200,COST=10,PHP=150,WIN=3,JUMP=8.4,PROT=1,GR=42;
 const DV=[[0,-1],[1,0],[0,1],[-1,0]];
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -861,10 +861,10 @@ const NM=e=>e.name+(gm==='br'&&e.skN&&!e.net&&e!==player?' ('+e.skN+')':'');
 
 /* ---------- Tastenbelegung ---------- */
 const ACTIONS=[['fwd','Vorwärts','KeyW'],['back','Rückwärts','KeyS'],['left','Links','KeyA'],['right','Rechts','KeyD'],['jump','Springen','Space'],['crouch','Ducken','ShiftLeft'],
-['wall','Wand','KeyZ'],['floor','Boden','KeyX'],['ramp','Rampe / Treppe','KeyC'],['cone','Dach (Kegel)','KeyV'],['edit','Editieren / bestätigen','KeyG'],['reload','Nachladen / Edit zurücksetzen','KeyR'],
+['wall','Wand','KeyZ'],['floor','Boden','KeyX'],['ramp','Rampe / Treppe','KeyC'],['edit','Editieren / bestätigen','KeyG'],['reload','Nachladen / Edit zurücksetzen','KeyR'],
 ['use','Aufheben / Truhe öffnen','KeyE'],['drop','Gegenstand werfen','KeyQ'],['inv','Inventar','KeyI'],['pick','Spitzhacke','KeyF'],['s1','Slot 1','Digit1'],['s2','Slot 2','Digit2'],['s3','Slot 3','Digit3'],['s4','Slot 4','Digit4'],['s5','Slot 5','Digit5']];
 const binds={};const defBinds=()=>ACTIONS.forEach(a=>binds[a[0]]=a[2]);defBinds();
-try{Object.assign(binds,JSON.parse(localStorage.getItem('bfa_binds')||'{}'))}catch(e){}
+try{Object.assign(binds,JSON.parse(localStorage.getItem('bfa_binds')||'{}'));delete binds.cone}catch(e){}
 const saveBinds=()=>{try{localStorage.setItem('bfa_binds',JSON.stringify(binds))}catch(e){}};
 const kl=c=>c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):({Space:'Leertaste',ShiftLeft:'Shift',ShiftRight:'Shift R',ControlLeft:'Strg',ControlRight:'Strg R',AltLeft:'Alt',Tab:'Tab',CapsLock:'Feststell',MouseMiddle:'Mausrad-Klick',MouseBack:'Maus 4',MouseForward:'Maus 5',BrowserBack:'Maus 4',BrowserForward:'Maus 5'}[c]||c);
 const kls=c=>({MouseMiddle:'M3',MouseBack:'M4',MouseForward:'M5',BrowserBack:'M4',BrowserForward:'M5'}[c]||kl(c));
@@ -1385,16 +1385,13 @@ const restMat=new THREE.MeshBasicMaterial({color:col(0x55ff8a),transparent:true,
 const hovMat=new THREE.MeshBasicMaterial({color:col(0x9fdcff),transparent:true,opacity:.78,depthWrite:false,side:THREE.DoubleSide});
 const proxyMat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
 const t3=S/3,SQ=Math.SQRT2;
-const coneQGeo=(()=>{const h=S/2,H=CONEH,p=[0,H,0,h,0,h,h,0,0, 0,H,0,0,0,h,h,0,h],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
-  const uv=[];for(let i=0;i<p.length;i+=3)uv.push(p[i]/h,p[i+2]/h+p[i+1]/H*.4);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();return g})();
-const GEO={wallN:new THREE.BoxGeometry(t3-.03,t3-.03,.3),wallW:new THREE.BoxGeometry(.3,t3-.03,t3-.03),floor:new THREE.BoxGeometry(S/2-.03,.25,S/2-.03),ramp:new THREE.BoxGeometry(S/2-.03,.25,S*SQ/2-.03),coneQ:coneQGeo};
-const QROT=[Math.PI,Math.PI*1.5,Math.PI/2,0];
+const GEO={wallN:new THREE.BoxGeometry(t3-.03,t3-.03,.3),wallW:new THREE.BoxGeometry(.3,t3-.03,t3-.03),floor:new THREE.BoxGeometry(S/2-.03,.25,S/2-.03),ramp:new THREE.BoxGeometry(S/2-.03,.25,S*SQ/2-.03)};
 // Instanz-Pools: alle Bauteil-Felder eines Typs in einem Draw-Call
 const woodMat=new THREE.MeshStandardMaterial({map:woodTex,normalMap:woodN,roughness:.82});
 const brickMat=new THREE.MeshStandardMaterial({map:brickTex,normalMap:brickN,roughness:.9});
-const CAP={w:{wallN:9000,wallW:9000,floor:6000,ramp:2400,coneQ:2400},h:{wallN:12000,wallW:12000,floor:9000,ramp:1200,coneQ:600}};
+const CAP={w:{wallN:9000,wallW:9000,floor:6000,ramp:2400},h:{wallN:12000,wallW:12000,floor:9000,ramp:1200}};
 // Kartenhäuser: Teile ohne Fugen, Muster aus der Weltposition (Wände: Verlauf je Etage + Gesims, Böden: Dielen, Dächer: Ziegelreihen)
-const GEOH={wallN:new THREE.BoxGeometry(t3,t3,.3),wallW:new THREE.BoxGeometry(.3,t3,t3),floor:new THREE.BoxGeometry(S/2,.25,S/2),ramp:new THREE.BoxGeometry(S/2,.25,S*SQ/2+.01),coneQ:coneQGeo};
+const GEOH={wallN:new THREE.BoxGeometry(t3,t3,.3),wallW:new THREE.BoxGeometry(.3,t3,t3),floor:new THREE.BoxGeometry(S/2,.25,S/2),ramp:new THREE.BoxGeometry(S/2,.25,S*SQ/2+.01)};
 function houseMat(mode,ds){const m=new THREE.MeshStandardMaterial({roughness:mode===2?.8:.92,side:ds?THREE.DoubleSide:THREE.FrontSide});
   m.customProgramCacheKey=()=>'house'+mode+(ds?'d':'');
   m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvec4 wp_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp_=instanceMatrix*wp_;\n#endif\nvWP=(modelMatrix*wp_).xyz;');
@@ -1405,11 +1402,11 @@ function houseMat(mode,ds){const m=new THREE.MeshStandardMaterial({roughness:mod
       :'float ry_=vWP.y/.42;float rr_=fract(ry_);float ri_=floor(ry_);float q_=(vWP.x+vWP.z)/.7+ri_*.5;float sx_=fract(q_);float e_=smoothstep(0.,.18,rr_)*smoothstep(0.,.06,sx_)*smoothstep(1.,.94,sx_);diffuseColor.rgb*=mix(.68,1.,e_)*(.92+.1*h1_(vec2(ri_,floor(q_))));';
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;\nfloat h1_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}').replace('#include <color_fragment>','#include <color_fragment>\n'+pat)};
   return m}
-const HMAT={wallN:houseMat(0),wallW:houseMat(0),floor:houseMat(1),ramp:houseMat(2),coneQ:houseMat(2,true)};
+const HMAT={wallN:houseMat(0),wallW:houseMat(0),floor:houseMat(1),ramp:houseMat(2)};
 const POOLS={};
 function mkPool(geo,mat,cap){const im=new THREE.InstancedMesh(geo,mat,cap);im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.setColorAt(0,new THREE.Color(1,1,1));im.instanceColor.setUsage(THREE.DynamicDrawUsage);
   im.count=0;im.frustumCulled=false;im.castShadow=im.receiveShadow=true;scene.add(im);return{im,cap,own:[],dirty:false}}
-{POOLS.w={};const mds=woodMat.clone();mds.side=THREE.DoubleSide;for(const gn in CAP.w)POOLS.w[gn]=mkPool(GEO[gn],gn==='coneQ'?mds:woodMat,CAP.w[gn]);
+{POOLS.w={};for(const gn in CAP.w)POOLS.w[gn]=mkPool(GEO[gn],woodMat,CAP.w[gn]);
   POOLS.h={};for(const gn in CAP.h)POOLS.h[gn]=mkPool(GEOH[gn],HMAT[gn],CAP.h[gn])}
 function pAdd(P,t,c){if(P.im.count>=P.cap)return-1;const i=P.im.count++;P.im.setMatrixAt(i,t.userData.fm||t.matrixWorld);P.im.setColorAt(i,c);P.own[i]=t;P.dirty=true;return i}
 function pDel(P,i){const l=--P.im.count;if(i!==l){const m=P.own[l];P.im.instanceMatrix.array.copyWithin(i*16,l*16,l*16+16);P.im.instanceColor.array.copyWithin(i*3,l*3,l*3+3);P.own[i]=m;m.userData.inst=i}P.own.length=l;P.dirty=true}
@@ -1431,7 +1428,6 @@ function makeMeshes(p,mat,shadow){
     const inner=new THREE.Group();inner.rotation.x=Math.PI/4;yaw.add(inner);
     for(let a=0;a<2;a++)for(let b=0;b<2;b++){const m=mk('ramp',inner);m.position.set((a-.5)*S/2,0,(b-.5)*S*SQ/2);m.userData.ab=[a,b]}
     g.add(yaw)}
-  else{for(let a=0;a<2;a++)for(let b=0;b<2;b++){const m=mk('coneQ',g);m.position.set(x0+S/2,y0,z0+S/2);m.rotation.y=QROT[a*2+b];m.userData.ab=[a,b]}}
   return{g,tiles};
 }
 function computeBoxes(p){p.boxes=[];bgDirty=true;if(p.type!=='wall'&&p.type!=='floor')return;
@@ -1439,8 +1435,8 @@ function computeBoxes(p){p.boxes=[];bgDirty=true;if(p.type!=='wall'&&p.type!=='f
     p.boxes.push({p,x0:m.position.x-q.width/2-e,x1:m.position.x+q.width/2+e,y0:m.position.y-q.height/2-e,y1:m.position.y+q.height/2+e,z0:m.position.z-q.depth/2-e,z1:m.position.z+q.depth/2+e})}}
 const bound=()=>gm==='br'?MAP:ARENA;
 function canPlace(t){if(t.L<0||t.L>14)return false;const cx=(t.i+.5)*S,cz=(t.k+.5)*S,B=bound();if(Math.abs(cx)>B||Math.abs(cz)>B)return false;return!pieces.has(keyOf(t))}
-const NEED={wall:9,floor:4,ramp:4,cone:4};
-const gnOf=p=>p.type==='wall'?(p.d===0?'wallN':'wallW'):p.type==='cone'?'coneQ':p.type;
+const NEED={wall:9,floor:4,ramp:4};
+const gnOf=p=>p.type==='wall'?(p.d===0?'wallN':'wallW'):p.type;
 function cellsOf(p){if(p.type==='wall')return p.d===0?[[p.i,p.k],[p.i,p.k-1]]:[[p.i,p.k],[p.i-1,p.k]];return[[p.i,p.k]]}
 function regCells(p,on){for(const[i,k]of cellsOf(p)){const key=ck(i,k);let s=cellP.get(key);if(on){if(!s)cellP.set(key,s=new Set());s.add(p)}else if(s)s.delete(p)}}
 function addPiece(t,owner,set,base,hp,rem){
@@ -1448,7 +1444,7 @@ function addPiece(t,owner,set,base,hp,rem){
   p.key=keyOf(p);if(pieces.has(p.key))return null;
   const P=POOLS[set][gnOf(p)];if(P.cap-P.im.count<NEED[p.type])return null;
   p.d0=p.d;buildPieceMesh(p,rem);pieces.set(p.key,p);regCells(p,true);
-  if(p.type==='ramp'||p.type==='cone'){const c=cellKey(p.i,p.k);if(!rampIdx.has(c))rampIdx.set(c,[]);rampIdx.get(c).push(p)}
+  if(p.type==='ramp'){const c=cellKey(p.i,p.k);if(!rampIdx.has(c))rampIdx.set(c,[]);rampIdx.get(c).push(p)}
   if(net.host&&owner!==WORLD)netEmit({e:'pa',k:[p.type,p.i,p.k,p.L,p.d],o:owner.nid});
   return p}
 function place(t,e){t=normWall(t);if(!canPlace(t)||e.mats<COST)return null;if(e===player)MS.build++;
@@ -1470,7 +1466,7 @@ function wallRects(p){const f=p.tiles.map(m=>!m.userData.removed),R=[];
 function rectMat(p,[a0,a1,b0,b1]){const u0=a0*t3-(a0?0:.15),u1=(a1+1)*t3+(a1<2?0:.15),c=(u0+u1)/2,w=(u1-u0)/t3,y=p.L*S+(b0+b1+1)*t3/2,h=b1-b0+1,m=new THREE.Matrix4();
   return p.d===0?m.makeScale(w,h,.98).setPosition(p.i*S+c,y,p.k*S):m.makeScale(.95,h,w).setPosition(p.i*S,y,p.k*S+c)}
 function syncPiece(p){
-  if(TURBO&&p.set==='h'&&p.type!=='cone'){const P=POOLS.h[p.tiles[0].userData.gn],sg=p.hidden?'x':p.tiles.map(m=>m.userData.removed?0:1).join('');
+  if(TURBO&&p.set==='h'){const P=POOLS.h[p.tiles[0].userData.gn],sg=p.hidden?'x':p.tiles.map(m=>m.userData.removed?0:1).join('');
     if(sg===p.mrg&&p.mrT===p.tiles)return;p.mrg=sg;p.mrT=p.tiles;
     for(const m of p.tiles){if(m.userData.inst>=0)pDel(P,m.userData.inst);m.userData.inst=-1;m.userData.fm=null}if(p.hidden)return;
     const put=(m,f)=>{m.userData.fm=f;m.userData.inst=pAdd(P,m,p.col)};
@@ -1484,17 +1480,14 @@ const centerOf=p=>V((p.i+.5)*S,p.L*S+2,(p.k+.5)*S);
 const destroyedAt=new Map();
 function destroyPiece(p,silent){if(!pieces.has(p.key))return;destroyedAt.set(p.key,performance.now());if(FURN)FURN.drop(p.key);if(edit.piece===p)endEdit();if(net.host&&!net.mute){net.hp.delete(p.key);netEmit({e:'pd',k:p.key})}
   p.hidden=true;syncPiece(p);pieces.delete(p.key);regCells(p,false);bgDirty=true;
-  if(p.type==='ramp'||p.type==='cone'){const a=rampIdx.get(cellKey(p.i,p.k));if(a)a.splice(a.indexOf(p),1)}
+  if(p.type==='ramp'){const a=rampIdx.get(cellKey(p.i,p.k));if(a)a.splice(a.indexOf(p),1)}
   if(!silent){sfx('break',volAt(centerOf(p)));for(let i=0;i<6;i++)puff(centerOf(p).add(V((Math.random()-.5)*3,(Math.random()-.5)*3,(Math.random()-.5)*3)),1.6,p.set==='h'?0xb8ad9c:0x8a6a4a)}}
 function damagePiece(p,dmg,pt,src){p.hp-=dmg;if(net.host)net.hp.set(p.key,Math.max(0,Math.round(p.hp)));p.col.copy(p.base).lerp(dmgCol,clamp(1-p.hp/p.max,0,1)*.8);tintPiece(p);
   if(src===player&&pt)popup(Math.round(dmg),pt,'build');if(p.hp<=0)destroyPiece(p)}
 function setRemoved(p,list,quiet){p.tiles.forEach((m,i)=>{m.userData.removed=list.includes(i)});computeBoxes(p);syncPiece(p);if(!quiet)sfx('edit',volAt(centerOf(p)));netEditOut(p,list)}
 function netEditOut(p,list){if(net.host&&p.owner!==WORLD)netEmit({e:'pe',k:p.key,r:list.slice(),d:p.d,s:net.src});else if(net.client&&p.owner===player)netSend({a:'e',k:p.key,r:list.slice(),d:p.d})}
 function setRampDir(p,d){p.d=d;buildPieceMesh(p);sfx('edit',volAt(centerOf(p)));netEditOut(p,[])}
-function surfH(p,x,z){const fx=clamp(x-p.i*S,0,S),fz=clamp(z-p.k*S,0,S);
-  if(p.type==='ramp'){const u=[S-fz,fx,fz,S-fx][p.d];return p.L*S+u+.13}
-  if(p.tiles[(fx>=S/2?2:0)+(fz>=S/2?1:0)].userData.removed)return null;
-  return p.L*S+CONEH*(1-Math.max(Math.abs(fx-S/2),Math.abs(fz-S/2))/(S/2))}
+function surfH(p,x,z){const fx=clamp(x-p.i*S,0,S),fz=clamp(z-p.k*S,0,S);return p.L*S+[S-fz,fx,fz,S-fx][p.d]+.13}
 // Kollisions-Gitter
 const BG=new Map(),nb=[];
 function rebuildBG(){BG.clear();const add=b=>{const i0=Math.floor(b.x0/S),i1=Math.floor(b.x1/S),k0=Math.floor(b.z0/S),k1=Math.floor(b.z1/S);
@@ -1517,7 +1510,6 @@ function buildBT(h){const r=rng(h.seed),bt=h.bt,{i0,k0,w,d}=h,H=h.h,GC=col(h.gc)
       add({type:'wall',i:i0+w,k,L,d:3},'h',C,400,bt.stairs&&L===1&&k===k0?PAT.tuer:L>0&&r()<.3?PAT.fenster:[])}}
   if(H>1){if(w<2)add({type:'ramp',i:h.rI,k:h.rK,L:0,d:0},'w',FC,300);else for(let L=0;L<H-1;L++)add(L%2?{type:'ramp',i:h.rI-1,k:h.rK-1,L,d:2}:{type:'ramp',i:h.rI,k:h.rK,L,d:0},'w',FC,300)}
   if(bt.roof==='gable'&&d===2)for(let i=i0;i<i0+w;i++){add({type:'ramp',i,k:k0,L:H,d:2},'h',RC,300);add({type:'ramp',i,k:k0+1,L:H,d:0},'h',RC,300)}
-  else if(bt.roof==='round')for(let i=i0;i<i0+w;i++)for(let k=k0;k<k0+d;k++)add({type:'cone',i,k,L:H},'h',RC,300);
   else{for(let i=i0;i<i0+w;i++)for(let k=k0;k<k0+d;k++)add({type:'floor',i,k,L:H},'h',RC,300);
     for(let i=i0;i<i0+w;i++){add({type:'wall',i,k:k0,L:H,d:0},'h',RC,250,PAT.halb);add({type:'wall',i,k:k0+d,L:H,d:0},'h',RC,250,PAT.halb)}
     for(let k=k0;k<k0+d;k++){add({type:'wall',i:i0,k,L:H,d:3},'h',RC,250,PAT.halb);add({type:'wall',i:i0+w,k,L:H,d:3},'h',RC,250,PAT.halb)}}
@@ -1949,6 +1941,12 @@ function resetEnt(e,x,z,yaw,y){e.down=false;e.revT=0;e.pos.set(x,y||0,z);e.np.co
 function autoSel(e){let i=e.inv.findIndex(x=>x&&W[x.id]);if(i<0)i=e.inv.findIndex(x=>x);e.si=i}
 
 /* ---------- Physik ---------- */
+// Decke über dem Kopf, wenn die Füße auf Höhe y stehen
+function headY(e,B,y){let m=1e9;for(const b of B)if(b.y0>y+.5&&b.y0<y+e.h&&e.pos.x+PR>b.x0&&e.pos.x-PR<b.x1&&e.pos.z+PR>b.z0&&e.pos.z-PR<b.z1)m=Math.min(m,b.y0);return m}
+// Boden direkt unter den Füßen (Körpermitte)
+function floorY(e,B){let m=-1e9;for(const b of B)if(b.y1<=e.pos.y+.05&&e.pos.x>=b.x0&&e.pos.x<=b.x1&&e.pos.z>=b.z0&&e.pos.z<=b.z1)m=Math.max(m,b.y1);return m}
+// Figur auf der Rampe so weit nach unten setzen, dass der Kopf unter die Decke passt
+function rampFit(e,p,top){const y=top-e.h-.01,u=y-p.L*S-.13;if(u<0||u>S)return false;if(p.d===0)e.pos.z=p.k*S+S-u;else if(p.d===1)e.pos.x=p.i*S+u;else if(p.d===2)e.pos.z=p.k*S+u;else e.pos.x=p.i*S+S-u;if(p.d%2)e.vel.x=0;else e.vel.z=0;e.pos.y=y;return true}
 // Rampen und Dachschrägen als feste Platte (ca. 0,45 m dick): seitlich nicht durchlaufen, von unten nicht durchspringen
 function slabsAt(e,fn){for(const dx of[-PR,0,PR])for(const dz of[-PR,0,PR]){const x=e.pos.x+dx,z=e.pos.z+dz,arr=rampIdx.get(cellKey(Math.floor(x/S),Math.floor(z/S)));if(arr)for(const p of arr){const h=surfH(p,x,z);if(h!==null&&fn(h))return true}}return false}
 function slabHit(e){return slabsAt(e,h=>e.pos.y<h-.75&&e.pos.y+e.h>h-.45)}
@@ -1957,7 +1955,12 @@ function overlaps(e,b){return e.pos.x+PR>b.x0&&e.pos.x-PR<b.x1&&e.pos.z+PR>b.z0&
 function physics(e,dt){
   const B=nearBoxes(e),LIM=bound();e.vel.y=Math.max(e.vel.y-GRAV*dt,e.glide?-11:-45);const was=e.onGround;e.onGround=false;
   // steckt man in einer Rampe (z. B. gerade auf sich selbst gebaut), wird man auf die Schräge gehoben statt festzuhängen
-  {let top=-1e9;slabsAt(e,h=>{if(e.pos.y<h-.75&&e.pos.y+e.h>h-.45)top=Math.max(top,h);return false});if(top>-1e9){e.pos.y=top+.01;if(e.vel.y<0)e.vel.y=0}}
+  {let top=-1e9;slabsAt(e,h=>{if(e.pos.y<h-.75&&e.pos.y+e.h>h-.45)top=Math.max(top,h);return false});if(top>-1e9){const hy=headY(e,B,top+.01);
+      if(hy<1e9){const ci=Math.floor(e.pos.x/S),ck_=Math.floor(e.pos.z/S),r=(rampIdx.get(cellKey(ci,ck_))||[]).find(p=>Math.abs(surfH(p,e.pos.x,e.pos.z)-top)<1.2);
+        if(!r||!rampFit(e,r,hy)){e.pos.x=clamp(e.pos.x,ci*S+PR+.01,ci*S+S-PR-.01);e.pos.z=clamp(e.pos.z,ck_*S+PR+.01,ck_*S+S-PR-.01)}}
+      else e.pos.y=top+.01;if(e.vel.y<0)e.vel.y=0}}
+  // Boden über sich gebaut, während man auf der Rampe steht: oben angekommen geht es auf den Boden, sonst ein Stück die Rampe hinunter
+  if(was&&e.rampUnder&&pieces.has(e.rampUnder.key))for(const b of B)if(b.y1-e.pos.y>STEP&&b.y0>e.pos.y+.1&&overlaps(e,b)){if(b.y0-e.pos.y<1||!rampFit(e,e.rampUnder,b.y0))e.pos.y=b.y1;break}
   const ox_=e.pos.x;e.pos.x+=e.vel.x*dt;
   for(const b of B)if(overlaps(e,b)&&b.y1-e.pos.y>STEP){e.pos.x=e.pos.x<(b.x0+b.x1)/2?b.x0-PR-.001:b.x1+PR+.001;e.vel.x=0}
   if(slabHit(e)){e.pos.x=ox_;e.vel.x=0}
@@ -1971,8 +1974,10 @@ function physics(e,dt){
   {const gy=gY(e.pos.x,e.pos.z);if(e.pos.y<=gy||!e.onGround&&was&&!e.glide&&e.vel.y<=0&&e.pos.y-gy<.45){e.pos.y=gy;e.vel.y=Math.max(0,e.vel.y);e.onGround=true}}
   e.rampUnder=null;
   const arr=rampIdx.get(cellKey(Math.floor(e.pos.x/S),Math.floor(e.pos.z/S)));
-  if(arr)for(const p of arr){const h=surfH(p,e.pos.x,e.pos.z);if(h===null)continue;const snap=was?.7:.08;
-    if(e.vel.y<=.01&&(e.pos.y<=h+snap&&e.pos.y>=h-1.1||yPrev>=h-.05&&e.pos.y<h)){e.pos.y=h;e.vel.y=0;e.onGround=true;if(p.type==='ramp')e.rampUnder=p}}
+  // steht man auf einem Boden, zieht eine Rampe darunter nicht nach unten
+  const fy=arr&&arr.length?floorY(e,B):0;
+  if(arr)for(const p of arr){const h=surfH(p,e.pos.x,e.pos.z);if(h<fy-.03)continue;const snap=was?.7:.08;
+    if(e.vel.y<=.01&&(e.pos.y<=h+snap&&e.pos.y>=h-1.1||yPrev>=h-.05&&e.pos.y<h)){const hy=headY(e,B,h);if(hy>1e8||!rampFit(e,p,hy))e.pos.y=h;e.vel.y=0;e.onGround=true;e.rampUnder=p}}
   if(e.glide&&e.onGround){e.glide=false;e.prot=PROT;sfx('land',volAt(e.pos))}
   if(vehs.length)vehPush(e);
 }
@@ -1984,8 +1989,7 @@ function buildTarget(e,type,yaw,pitch){
   const r=e.rampUnder,onR=r&&r.d===d,Lf=onR?r.L+1:L,fi=i+DV[d][0],fk=k+DV[d][1];
   if(type==='wall')return pitch>.55?{type,i,k,L:L+1,d}:{type,i,k,L:Lf,d};
   if(type==='floor')return pitch<-.6?{type,i,k,L,d}:pitch>.4?{type,i,k,L:L+1,d}:{type,i:fi,k:fk,L:Lf,d};
-  if(type==='ramp')return pitch<-.75?{type,i,k,L,d}:{type,i:fi,k:fk,L:Lf,d};
-  return pitch>.3?{type,i,k,L:L+1,d}:{type,i:fi,k:fk,L:Lf,d};
+  return pitch<-.75?{type,i,k,L,d}:{type,i:fi,k:fk,L:Lf,d};
 }
 
 
@@ -2530,7 +2534,7 @@ function interact(){if(player.veh){leaveVehLocal();return}const t=intTarget;if(t
 function autoPick(e){const dr=e._drop;for(const it of items.slice())if(it.t>=1&&(it.k==='a'||it.k==='m')&&!(it.by===e&&now-it.byT<6)&&!(dr&&now-dr.t<6&&Math.hypot(it.pos.x-dr.x,it.pos.z-dr.z)<2.6)&&Math.abs(it.pos.x-e.pos.x)<1.4&&Math.abs(it.pos.z-e.pos.z)<1.4&&Math.abs(it.pos.y-e.pos.y)<1.6){if(net.client){if(!it._rq||now-it._rq>1){it._rq=now;netSend({a:'take',id:it.nid})}continue}pickup(e,it);removeItem(it);if(e===player){sfx('pickup');toast('+ '+itemLabel(it))}}}
 function onAction(k){for(const a of Object.keys(binds).filter(a=>binds[a]===k)){
   if(mode==='edit'){if(a==='edit'){confirmEdit();continue}if(a==='reload'){resetEdit();continue}}
-  if(a==='wall'||a==='floor'||a==='ramp'||a==='cone'){if(player.glide||player.veh)continue;if(mode==='edit')endEdit();mode='build';buildType=a;prevKey=''}
+  if(a==='wall'||a==='floor'||a==='ramp'){if(player.glide||player.veh)continue;if(mode==='edit')endEdit();mode='build';buildType=a;prevKey=''}
   else if(/^s[1-5]$/.test(a))selectSlot(+a[1]-1);
   else if(a==='pick')selectSlot(-1);
   else if(a==='reload'&&mode==='combat')startReload(player);
@@ -3189,7 +3193,7 @@ if(!modeOpen(mk_())){gm='br';zw=wr=duo=false;try{localStorage.setItem('bfa_mode'
 paintProf();paintProg();genPfp();paintMode();setTimeout(showDaily,1600);paintCloud();cloudInit();{const ht=()=>document.documentElement.style.setProperty('--ht',($('htop').getBoundingClientRect().bottom+8)+'px');ht();addEventListener('resize',ht);if(window.ResizeObserver)new ResizeObserver(ht).observe($('htop'))}setInterval(()=>{const k=dayKey();if(PG.day!==k){pgDay();paintProg()}},60000);if(MDL)setTimeout(genThumbs,1500);
 if(!MDL)$('skinbox').hidden=true;else{skPrevBuild();skPaint()}
 $('rel').checked=opts.rel;$('rel').onchange=e=>{opts.rel=e.target.checked;try{localStorage.setItem('bfa_rel',opts.rel?'1':'0')}catch(x){}};
-const KGRP=[['Bewegen',['fwd','back','left','right','jump','crouch']],['Bauen',['wall','floor','ramp','cone']],['Editieren',['edit','reload']],['Gegenstände',['use','drop','inv','pick']],['Slots',['s1','s2','s3','s4','s5']]],
+const KGRP=[['Bewegen',['fwd','back','left','right','jump','crouch']],['Bauen',['wall','floor','ramp']],['Editieren',['edit','reload']],['Gegenstände',['use','drop','inv','pick']],['Slots',['s1','s2','s3','s4','s5']]],
   KMOUSE=[['Schießen / bauen','Linksklick'],['Zielen','Rechtsklick'],['Slot wechseln','Mausrad drehen'],['Pause','Esc']];
 function renderKeys(){const cnt={};for(const a of ACTIONS)cnt[binds[a[0]]]=(cnt[binds[a[0]]]||0)+1;const AN=Object.fromEntries(ACTIONS.map(a=>[a[0],a[1]]));
   $('keys').innerHTML=KGRP.map(([t,ids])=>'<div class="kg"><h4>'+t+'</h4>'+ids.map(id=>{const w=rebinding===id,dup=cnt[binds[id]]>1;return '<div class="kr'+(dup?' dup':'')+'"><span>'+AN[id]+'</span><button data-a="'+id+'" class="kc'+(w?' wait':'')+'" title="'+(dup?'Diese Taste ist doppelt belegt':'Ändern')+'">'+(w?'Taste oder Maustaste …':kl(binds[id]))+'</button></div>'}).join('')+'</div>').join('')+
@@ -3198,13 +3202,12 @@ $('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;rebinding=
 $('kreset').onclick=()=>{defBinds();saveBinds();renderKeys();renderHot()};
 const ICON={wall:'<svg viewBox="0 0 30 30"><rect x="4" y="4" width="22" height="22" rx="2" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M4 11.3h22M4 18.6h22M11.3 4v22M18.6 4v22" stroke="#fff" stroke-width="1.2" opacity=".6"/></svg>',
   floor:'<svg viewBox="0 0 30 30"><path d="M3 19 15 13l12 6-12 6z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>',
-  ramp:'<svg viewBox="0 0 30 30"><path d="M4 25h22V5z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>',
-  cone:'<svg viewBox="0 0 30 30"><path d="M3 23 15 6l12 17z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>'};
-const BNAME={wall:'Wand',floor:'Boden',ramp:'Rampe',cone:'Dach'};
+  ramp:'<svg viewBox="0 0 30 30"><path d="M4 25h22V5z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>'};
+const BNAME={wall:'Wand',floor:'Boden',ramp:'Rampe'};
 let slotSig='';
 function renderSlots(){const p=player,sig=p.inv.map(x=>x?x.id+x.r+'/'+(x.n||'')+'/'+(x.mag??''):'-').join('|')+Object.values(binds).join()+(p.inf?'':Object.values(p.res).join());if(sig===slotSig)return;slotSig=sig;
   $('slots').innerHTML=p.inv.map((x,i)=>`<div class="sl ${x?'r'+itR(x):'empty'}${x&&W[x.id]&&W[x.id].mag&&!W[x.id].stack&&!p.inf&&x.mag<=0&&p.res[W[x.id].am]<=0?' out':''}" data-s="${i}"><kbd>${kls(binds['s'+(i+1)])}</kbd>${x?itName(x):''}${x&&x.n?`<small>${x.n}</small>`:x&&W[x.id]&&!p.inf?`<small>${x.mag}</small>`:''}</div>`).join('')+`<div class="sl" data-s="-1"><kbd>${kls(binds.pick)}</kbd>Spitz&shy;hacke</div>`}
-function renderHot(){slotSig='';renderSlots();$('builds').innerHTML=['wall','floor','ramp','cone'].map(b=>`<div class="sl" data-b="${b}"><kbd>${kls(binds[b])}</kbd>${ICON[b]}</div>`).join('')}
+function renderHot(){slotSig='';renderSlots();$('builds').innerHTML=['wall','floor','ramp'].map(b=>`<div class="sl" data-b="${b}"><kbd>${kls(binds[b])}</kbd>${ICON[b]}</div>`).join('')}
 renderKeys();
 
 /* ---------- Vorschau ---------- */
@@ -3258,7 +3261,7 @@ function boxWall(ai,d){return pieces.get(keyOf(normWall({type:'wall',i:ai.bi,k:a
 function boxUp(b,D){const ai=b.ai,i=Math.floor(b.pos.x/S),k=Math.floor(b.pos.z/S),L=lvl(b);
   if(L>0)place({type:'floor',i,k,L,d:0},b);
   for(let d=0;d<4;d++)place({type:'wall',i,k,L,d},b);
-  place({type:'cone',i,k,L:L+1,d:0},b);
+  place({type:'floor',i,k,L:L+1,d:0},b);
   Object.assign(ai,{st:'box',stT:0,bi:i,bk:k,bl:L,peekCd:D.edit+.05,combo:1+Math.floor(Math.random()*D.combo),buildCd:D.bcd})}
 function startPeek(ai,p,pat,D){ai.peek={p,pat,phase:'edit',t:D.edit}}
 function runPeek(b,dt,D){const ai=b.ai,pk=ai.peek;if(!pk)return;if(!pieces.has(pk.p.key)){ai.peek=null;return}
@@ -3430,7 +3433,7 @@ function botCombat(b,t,dt,D){const ai=b.ai;
     if(gun&&!D.nb&&!wr&&ai.buildCd<=0&&b.mats>=COST){
       if((!(ai.noBox>now)||b.hp+b.sh<70)&&(hurtNow||(dist<11&&Math.random()<D.box*dt*5)||(b.hp+b.sh<120&&!sees&&canHeal))){
         if(Math.random()<D.box)boxUp(b,D);
-        else{const L=lvl(b),i=Math.floor(b.pos.x/S),k=Math.floor(b.pos.z/S);place({type:'wall',i,k,L,d:d4},b);place(buildTarget(b,'ramp',yawTo,0),b);place({type:'cone',i,k,L:L+1,d:0},b);ai.buildCd=D.bcd}
+        else{const L=lvl(b),i=Math.floor(b.pos.x/S),k=Math.floor(b.pos.z/S);place({type:'wall',i,k,L,d:d4},b);place(buildTarget(b,'ramp',yawTo,0),b);place({type:'floor',i,k,L:L+1,d:0},b);ai.buildCd=D.bcd}
       }else if(dy>2.5&&dist<32){ai.st='climb';ai.cd=d4;ai.stT=0}
     }
     if(gm==='br'){const zx=storm.ncx-b.pos.x,zz=storm.ncz-b.pos.z,zd=Math.hypot(zx,zz)||1;
@@ -3448,7 +3451,7 @@ function botCombat(b,t,dt,D){const ai=b.ai;
         startPeek(ai,wp,pat,D)}}
     if(ai.afterCombo&&!ai.peek){ai.afterCombo=false;
       const wp=boxWall(ai,d4);
-      if(dy>3.5&&dist<16&&b.mats>=40){place({type:'ramp',i:ai.bi,k:ai.bk,L:ai.bl,d:d4},b);ai.st='climb';ai.cd=d4;ai.stT=0}
+      if(dy>3.5&&dist<16&&b.mats>=40){const rf=pieces.get(keyOf({type:'floor',i:ai.bi,k:ai.bk,L:ai.bl+1}));if(rf&&rf.owner===b)destroyPiece(rf,true);place({type:'ramp',i:ai.bi,k:ai.bk,L:ai.bl,d:d4},b);ai.st='climb';ai.cd=d4;ai.stT=0}
       else if(wp&&wp.owner===b&&!ai.healing&&dist>7&&dist<30&&Math.random()<D.push){setRemoved(wp,PAT.tuer);ai.door=wp;ai.st='push';ai.stT=0;ai.pi=ai.bi+DV[d4][0];ai.pk=ai.bk+DV[d4][1]}}
     const stormOut=stormDanger(b),camp=ai.stT>(ai.healing?9:4.5+D.edit*6);
     if(ai.st==='box'&&((!ai.peek&&!ai.healing&&dist>34&&ai.stT>1.2)||camp||stormOut)){if(ai.peek){if(pieces.has(ai.peek.p.key))setRemoved(ai.peek.p,[]);ai.peek=null}ai.healing=false;ai.noBox=now+3.5+Math.random()*2.5;
@@ -4127,7 +4130,8 @@ function vehStep(v,dt,inp){const T=v.T,f=inp?inp.f:0,s=inp?inp.s:0,hb=!!(inp&&in
   for(const b of B)if(ov(b)){if(v.pos.y+H/2>(b.y0+b.y1)/2){v.pos.y=b.y1;if(v.vy<0)v.vy=0;og=true}else{v.pos.y=b.y0-H;if(v.vy>0)v.vy=0}}
   const gy=gY(v.pos.x,v.pos.z);if(v.pos.y<=gy){if(v.vy<-12&&v.driver===player)sfx('land',.6);v.pos.y=gy;v.vy=Math.max(0,v.vy);og=true}else if(!og&&v.onG&&v.vy<=.5&&v.pos.y-gy<.7){v.pos.y=gy;v.vy=0;og=true}
   const arr=rampIdx.get(cellKey(Math.floor(v.pos.x/S),Math.floor(v.pos.z/S)));
-  if(arr)for(const p of arr){const sh=surfH(p,v.pos.x,v.pos.z);if(sh===null)continue;if(v.pos.y<=sh+(v.onG?.9:.15)&&v.pos.y>=sh-1.3){v.pos.y=sh;og=true;onR=true}}
+  const fy=arr&&arr.length?floorY(v,B):0;
+  if(arr)for(const p of arr){const sh=surfH(p,v.pos.x,v.pos.z);if(sh<fy-.03)continue;if(v.pos.y<=sh+(v.onG?.9:.15)&&v.pos.y>=sh-1.3){v.pos.y=sh;og=true;onR=true}}
   if(onR)v.vy=Math.max(0,(v.pos.y-y0)/dt)*.92;
   const sfx_=-Math.sin(v.yaw)*1.6,sfz_=-Math.cos(v.yaw)*1.6,slope=og&&!onR&&v.pos.y-gy<.2?Math.atan2(gY(v.pos.x+sfx_,v.pos.z+sfz_)-gY(v.pos.x-sfx_,v.pos.z-sfz_),3.2):0;
   v.onG=og;v.tilt+=((onR?clamp(v.vy/Math.max(4,Math.abs(v.spd)),-.6,.6)*Math.sign(v.spd||1):og?slope:clamp(v.vy*.035,-.45,.45))-v.tilt)*Math.min(1,dt*7)}
@@ -4232,7 +4236,7 @@ function frame(t){requestAnimationFrame(frame);if(LD.on&&!$('menu').hidden&&!inG
 // Start: Häuser bauen, Deko für das Menü
 buildWorld(false);
 resetEnt(player,-3,6,-.5);resetEnt(allBots[0],3,-4,Math.PI-.4);allBots[0].ai=newAI();renderHot();
-[[{type:'wall',i:0,k:-3,L:0,d:2},allBots[0]],[{type:'wall',i:1,k:-3,L:0,d:2},allBots[0]],[{type:'ramp',i:1,k:-4,L:0,d:2},allBots[0]],[{type:'cone',i:0,k:-4,L:1,d:0},allBots[0]],
+[[{type:'wall',i:0,k:-3,L:0,d:2},allBots[0]],[{type:'wall',i:1,k:-3,L:0,d:2},allBots[0]],[{type:'ramp',i:1,k:-4,L:0,d:2},allBots[0]],[{type:'floor',i:0,k:-4,L:1,d:0},allBots[0]],
  [{type:'wall',i:-1,k:2,L:0,d:0},player],[{type:'floor',i:-1,k:2,L:1,d:0},player],[{type:'ramp',i:-2,k:2,L:0,d:0},player]].forEach(([t,e])=>place(t,e));
 player.mats=allBots[0].mats=500;
 requestAnimationFrame(frame);
