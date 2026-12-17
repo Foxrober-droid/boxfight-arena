@@ -1451,7 +1451,7 @@ function place(t,e){t=normWall(t);if(!canPlace(t)||e.mats<COST)return null;if(e=
   const p=addPiece(t,e,'w',e===player?TINT.p:TINT.b,PHP);if(!p)return null;
   e.mats-=COST;sfx('build',volAt(centerOf(p)));if(net.client&&e===player)netSend({a:'b',t:{type:t.type,i:t.i,k:t.k,L:t.L,d:t.d||0}});return p}
 function buildPieceMesh(p,rem){if(p.tiles)for(const m of p.tiles)if(m.userData.inst>=0){pDel(POOLS[p.set][m.userData.gn],m.userData.inst);m.userData.inst=-1}
-  const{g,tiles}=makeMeshes(p,proxyMat,false);g.updateMatrixWorld(true);p.tiles=tiles;
+  p.tb=now;const{g,tiles}=makeMeshes(p,proxyMat,false);g.updateMatrixWorld(true);p.tiles=tiles;
   tiles.forEach((m,i)=>{m.userData.piece=p;m.userData.inst=-1;m.userData.removed=!!rem&&rem.includes(i)});
   computeBoxes(p);syncPiece(p)}
 const fmA=new THREE.Matrix4(),fmB=new THREE.Matrix4();
@@ -1979,23 +1979,34 @@ function rampFit(e,p,top){const y=top-e.h-.01,u=y-p.L*S-.13;if(u<0||u>S)return f
 // Rampen und Dachschrägen als feste Platte (ca. 0,45 m dick): seitlich nicht durchlaufen, von unten nicht durchspringen
 function slabsAt(e,fn){for(const dx of[-PR,0,PR])for(const dz of[-PR,0,PR]){const x=e.pos.x+dx,z=e.pos.z+dz,arr=rampIdx.get(cellKey(Math.floor(x/S),Math.floor(z/S)));if(arr)for(const p of arr){const h=surfH(p,x,z);if(h!==null&&fn(h))return true}}return false}
 function slabHit(e){return slabsAt(e,h=>e.pos.y<h-.75&&e.pos.y+e.h>h-.45)}
-function slabUp(e){if(e.vel.y<=0)return;let lo=1e9;slabsAt(e,h=>{if(e.pos.y+e.h>h-.45&&e.pos.y<h-.75)lo=Math.min(lo,h-.45);return false});if(lo<1e9){e.pos.y=lo-e.h;e.vel.y=0}}
+function slabUp(e){if(e.vel.y<=0)return;let lo=1e9;slabsAt(e,h=>{if(e.pos.y+e.h>h-.45&&e.pos.y<h-.75)lo=Math.min(lo,h-.45);return false});if(lo<1e9){e.pos.y=lo-e.h-.001;e.vel.y=0}}
 function overlaps(e,b){return e.pos.x+PR>b.x0&&e.pos.x-PR<b.x1&&e.pos.z+PR>b.z0&&e.pos.z-PR<b.z1&&e.pos.y+e.h>b.y0&&e.pos.y<b.y1}
+// Passt die Figur nach dem Schritt noch hin? Geht es dabei eine Schräge hinauf, zählt schon die neue Höhe (sonst schiebt sie den Kopf in die Treppe darüber)
+function slabAhead(e){if(slabHit(e))return true;const y=e.pos.y,arr=rampIdx.get(cellKey(Math.floor(e.pos.x/S),Math.floor(e.pos.z/S)));if(!arr||!arr.length)return false;
+  let m=y;for(const p of arr){const h=surfH(p,e.pos.x,e.pos.z);if(h>m&&h<=y+.75)m=h}if(m===y)return false;e.pos.y=m;const r=slabHit(e);e.pos.y=y;return r}
+/* Die Figur steckt in einer Rampe, weil gerade eine gebaut wurde: auf die neue Rampe stellen. Ist darüber schon etwas (Treppe, Boden),
+   an die nächste freie Stelle auf der Schräge oder daneben. Durch eine ältere Treppe geht es dabei nie nach oben. */
+function slabFree(e,B){const x0=e.pos.x,y0=e.pos.y,z0=e.pos.z,ci=Math.floor(x0/S),ck=Math.floor(z0/S),R=[],top=e.rampUnder;
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const p of rampIdx.get(cellKey(ci+a,ck+b))||[])if(p===top||now-(p.tb||0)<.3&&p.L*S<y0+e.h&&(p.L+1)*S>y0-.5)R.push(p);
+  const free=()=>{if(slabHit(e)||e.pos.y<gY(e.pos.x,e.pos.z)-.2)return false;for(const b of B)if(overlaps(e,b)&&b.y1-e.pos.y>.05)return false;return true};
+  let bc=1e9,bx=0,by=0,bz=0;const tryAt=(x,y,z,c)=>{if(c>=bc)return;e.pos.set(x,y,z);if(free()){bc=c;bx=x;by=y;bz=z}};
+  for(const p of R)if(p.i===ci&&p.k===ck)tryAt(x0,surfH(p,x0,z0)+.01,z0,.01*Math.abs(surfH(p,x0,z0)-y0));
+  if(bc>1e8){for(const p of R)for(let a=0;a<=8;a++)for(let b=0;b<=8;b++){const x=p.i*S+.2+a*.45,z=p.k*S+.2+b*.45,h=surfH(p,x,z)+.01;tryAt(x,h,z,Math.hypot(x-x0,z-z0)+Math.max(0,h-y0)*.4)}
+    for(let r=.25;r<2.6;r+=.25)for(let a=0;a<12;a++){const x=x0+Math.cos(a*Math.PI/6)*r,z=z0+Math.sin(a*Math.PI/6)*r;tryAt(x,Math.max(y0,gY(x,z)),z,r+1.4)}}
+  if(bc>1e8){e.pos.set(x0,y0,z0);return false}e.pos.set(bx,by,bz);return true}
 function physics(e,dt){
   const B=nearBoxes(e),LIM=bound();e.vel.y=Math.max(e.vel.y-GRAV*dt,e.glide?-11:-45);const was=e.onGround;e.onGround=false;
-  // steckt man in einer Rampe (z. B. gerade auf sich selbst gebaut), wird man auf die Schräge gehoben statt festzuhängen
-  {let top=-1e9;slabsAt(e,h=>{if(e.pos.y<h-.75&&e.pos.y+e.h>h-.45)top=Math.max(top,h);return false});if(top>-1e9){const hy=headY(e,B,top+.01);
-      if(hy<1e9){const ci=Math.floor(e.pos.x/S),ck_=Math.floor(e.pos.z/S),r=(rampIdx.get(cellKey(ci,ck_))||[]).find(p=>Math.abs(surfH(p,e.pos.x,e.pos.z)-top)<1.2);
-        if(!r||!rampFit(e,r,hy)){e.pos.x=clamp(e.pos.x,ci*S+PR+.01,ci*S+S-PR-.01);e.pos.z=clamp(e.pos.z,ck_*S+PR+.01,ck_*S+S-PR-.01)}}
-      else e.pos.y=top+.01;if(e.vel.y<0)e.vel.y=0}}
+  // steckt man in einer Rampe (z. B. gerade auf sich selbst gebaut), kommt man auf die Schräge statt festzuhängen
+  if(slabHit(e)&&slabFree(e,B)&&e.vel.y<0)e.vel.y=0;
   // Boden über sich gebaut, während man auf der Rampe steht: oben angekommen geht es auf den Boden, sonst ein Stück die Rampe hinunter
   if(was&&e.rampUnder&&pieces.has(e.rampUnder.key))for(const b of B)if(b.y1-e.pos.y>STEP&&b.y0>e.pos.y+.1&&overlaps(e,b)){if(b.y0-e.pos.y<1||!rampFit(e,e.rampUnder,b.y0))e.pos.y=b.y1;break}
+  const stk=slabHit(e),px0=e.pos.x,py0=e.pos.y,pz0=e.pos.z;
   const ox_=e.pos.x;e.pos.x+=e.vel.x*dt;
   for(const b of B)if(overlaps(e,b)&&b.y1-e.pos.y>STEP){e.pos.x=e.pos.x<(b.x0+b.x1)/2?b.x0-PR-.001:b.x1+PR+.001;e.vel.x=0}
-  if(slabHit(e)){e.pos.x=ox_;e.vel.x=0}
+  if(!stk&&slabAhead(e)){e.pos.x=ox_;e.vel.x=0}
   const oz_=e.pos.z;e.pos.z+=e.vel.z*dt;
   for(const b of B)if(overlaps(e,b)&&b.y1-e.pos.y>STEP){e.pos.z=e.pos.z<(b.z0+b.z1)/2?b.z0-PR-.001:b.z1+PR+.001;e.vel.z=0}
-  if(slabHit(e)){e.pos.z=oz_;e.vel.z=0}
+  if(!stk&&slabAhead(e)){e.pos.z=oz_;e.vel.z=0}
   e.pos.x=clamp(e.pos.x,-LIM+PR,LIM-PR);e.pos.z=clamp(e.pos.z,-LIM+PR,LIM-PR);
   const yPrev=e.pos.y;{const dy=e.vel.y*dt,n=Math.max(1,Math.ceil(Math.abs(dy)/.2));for(let s_=0;s_<n;s_++){e.pos.y+=dy/n;let hit=false;
     for(const b of B)if(overlaps(e,b)){hit=true;if(e.pos.y+e.h/2>(b.y0+b.y1)/2){e.pos.y=b.y1;if(e.vel.y<0)e.vel.y=0;e.onGround=true}else{e.pos.y=b.y0-e.h;if(e.vel.y>0)e.vel.y=0}}if(hit)break}}
@@ -2005,8 +2016,12 @@ function physics(e,dt){
   const arr=rampIdx.get(cellKey(Math.floor(e.pos.x/S),Math.floor(e.pos.z/S)));
   // steht man auf einem Boden, zieht eine Rampe darunter nicht nach unten
   const fy=arr&&arr.length?floorY(e,B):0;
-  if(arr)for(const p of arr){const h=surfH(p,e.pos.x,e.pos.z);if(h<fy-.03)continue;const snap=was?.7:.08;
-    if(e.vel.y<=.01&&(e.pos.y<=h+snap&&e.pos.y>=h-1.1||yPrev>=h-.05&&e.pos.y<h)){const hy=headY(e,B,h);if(hy>1e8||!rampFit(e,p,hy))e.pos.y=h;e.vel.y=0;e.onGround=true;e.rampUnder=p}}
+  // liegen zwei Schrägen nah übereinander, zählt die höchste, auf der man aufrecht stehen kann
+  let rp=null,rh=-1e9;if(arr&&e.vel.y<=.01)for(const p of arr){const h=surfH(p,e.pos.x,e.pos.z);if(h<fy-.03||h<=rh)continue;const snap=was?.7:.08;
+    if(e.pos.y<=h+snap&&e.pos.y>=h-1.1||yPrev>=h-.05&&e.pos.y<h){if(rp){const y=e.pos.y;e.pos.y=h;const r=slabHit(e);e.pos.y=y;if(r)continue}rp=p;rh=h}}
+  if(rp){const hy=headY(e,B,rh);if(hy>1e8||!rampFit(e,rp,hy))e.pos.y=rh;e.vel.y=0;e.onGround=true;e.rampUnder=rp}
+  // Kopf in der Treppe darüber: Schritt zurück
+  if(!stk&&slabHit(e)){e.pos.set(px0,py0,pz0);e.vel.x=e.vel.z=0;if(e.vel.y<=0){e.vel.y=0;e.onGround=true;e.rampUnder=rp}}
   if(e.glide&&e.onGround){e.glide=false;if(!e._pad)e.prot=PROT;e._pad=false;sfx('land',volAt(e.pos))}
   if(vehs.length)vehPush(e);
 }
