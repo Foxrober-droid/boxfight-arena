@@ -2792,7 +2792,7 @@ function gateClose(){GT.step='';$('gate').hidden=true;$('gatebox').innerHTML='';
 function paintGate(){const g=$('gate'),b=$('gatebox'),s=GT.step;g.hidden=!s;if(!s)return;const old=PROF.games>0||PROF.lv>1,dis=GT.busy?' disabled':'';
   const nm='<label>Benutzername<input class="tin" id="gname" maxlength="14" autocomplete="off" spellcheck="false" placeholder="z. B. Baumeister"></label>',er='<div class="gerr" id="gerr"></div>',bk='<button class="ghost" id="gback">Zurück</button>';
   const sk=GT.down?'<button class="glink" id="gskip">Ohne Konto weiterspielen</button>':'';
-  b.innerHTML=s==='start'?'<h2>Willkommen in der Arena!</h2><p>Mit einem Konto bleibt dein Fortschritt gespeichert, und deine Freunde finden dich.</p><div class="gcards"><button id="gnew"><i>✨</i><b>Neues Konto</b><small>Such dir einen Benutzernamen aus</small></button><button id="glog"><i>🔑</i><b>Anmelden</b><small>Mit Benutzername und Sicherheitscode</small></button></div>'+er+sk
+  b.innerHTML=s==='start'?'<h2>Willkommen in der Arena!</h2>'+(RSN?'<p><b>Alle Konten wurden zurückgesetzt.</b> Leg dir ein neues an, dein alter Code gilt nicht mehr.</p>':'')+'<p>Mit einem Konto bleibt dein Fortschritt gespeichert, und deine Freunde finden dich.</p><div class="gcards"><button id="gnew"><i>✨</i><b>Neues Konto</b><small>Such dir einen Benutzernamen aus</small></button><button id="glog"><i>🔑</i><b>Anmelden</b><small>Mit Benutzername und Sicherheitscode</small></button></div>'+er+sk
    :s==='new'?'<h2>Neues Konto</h2><p>So sehen dich andere Spieler. Du kannst den Namen später in den Einstellungen ändern.'+(old?' Dein Fortschritt auf diesem Gerät (Level '+PROF.lv+') kommt mit.':'')+'</p>'+nm+er+'<div class="gbt">'+bk+'<button class="big" id="ggo"'+dis+'>'+(GT.busy?'Moment …':'Konto erstellen')+'</button></div>'+sk
    :s==='login'?'<h2>Anmelden</h2><p>Gib deinen Benutzernamen und deinen Sicherheitscode ein.'+(old?' <b>Der Spielstand auf diesem Gerät (Level '+PROF.lv+') wird dabei ersetzt.</b>':'')+'</p>'+nm+'<label>Sicherheitscode<input class="tin gcode" id="gcode" maxlength="9" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX"></label><p class="gsm">Du hast noch einen alten Speichercode ohne Namen? Gib ihn hier ein – der Name oben wird dann dein Benutzername.</p>'+er+'<div class="gbt">'+bk+'<button class="big" id="ggo"'+dis+'>'+(GT.busy?'Moment …':'Anmelden')+'</button></div>'+sk
    :s==='name'?'<h2>Wähl deinen Benutzernamen</h2><p>Neu: Jedes Konto hat jetzt einen eigenen Namen, damit Freunde dich finden. Dein Spielstand und dein Code bleiben gleich.</p>'+nm+er+'<div class="gbt"><button class="big" id="ggo"'+dis+'>'+(GT.busy?'Moment …':'Speichern')+'</button></div>'+sk
@@ -2808,7 +2808,7 @@ async function gateGo(){if(GT.busy)return;const s=GT.step,name=GT.name.replace(/
   GT.busy=true;paintGate();
   try{
     if(s==='login'){const j=await cloudReq('POST','/api/login',{name,code});CS.ready=false;runsPut({});CS.code=j.code;try{localStorage.setItem('bfa_name',j.name)}catch(e){}cloudApply(j.data,j.code);return}
-    if(s==='new'){const j=await cloudReq('POST','/api/account',{name,data:cloudBlob()});CS.code=j.code;CS.uid=j.uid;CS.last=Date.now();CS.err='';try{localStorage.setItem('bfa_code',j.code);localStorage.setItem('bfa_dirty','0')}catch(e){}setName(j.name);paintCloud();GT.busy=false;gateOpen('code');return}
+    if(s==='new'){const j=await cloudReq('POST','/api/account',{name,data:cloudBlob(),rs:rsId()});CS.code=j.code;CS.uid=j.uid;CS.last=Date.now();CS.err='';try{localStorage.setItem('bfa_code',j.code);localStorage.setItem('bfa_dirty','0')}catch(e){}setName(j.name);paintCloud();GT.busy=false;gateOpen('code');return}
     const j=await cloudReq('POST','/api/rename',{name,code:CS.code});CS.uid=j.uid;setName(j.name);paintCloud();gateClose();toast('Hallo '+j.name+'!')}
   catch(e){GT.busy=false;GT.err=e.status?e.message:'Keine Verbindung zum Server.';if(!e.status||e.status>=500)GT.down=true;paintGate()}}
 // Namen in den Einstellungen ändern
@@ -2828,8 +2828,14 @@ function paintCloud(){const el=$('clbody'),st=$('clst');if(!el)return;let c,t;
   el.innerHTML=CS.code?'<div style="font-size:13px;opacity:.85">Dein Sicherheitscode – damit und mit deinem Benutzernamen meldest du dich auf jedem Gerät an. Behalte ihn für dich wie ein Passwort.</div><div class="clcode"><code>'+fmtCode(CS.code)+'</code><button class="clbtn" id="clcp">Kopieren</button><button class="ghost sm" id="clout">Abmelden</button></div>'
     :'<div style="font-size:13px;opacity:.85">Mit einem Konto bleibt dein Fortschritt gespeichert, und deine Freunde finden dich.</div><div class="cl2"><button class="clbtn" id="clnew">Konto erstellen oder anmelden</button></div>';
   if($('clnew'))$('clnew').onclick=()=>gateOpen('start');if($('clcp'))$('clcp').onclick=copyCode;if($('clout'))$('clout').onclick=logout}
+/* Alle Konten wurden auf dem Server gelöscht: den alten Spielstand auch auf diesem Gerät einmal leeren (Einstellungen und Tasten bleiben).
+   Ohne das würde der alte Fortschritt mit dem nächsten Konto wieder hochgeladen. true = Seite lädt neu */
+function resetLocal(id){try{if(localStorage.getItem('bfa_rs')===id)return false;const had=['bfa_code','bfa_prof','bfa_pg'].some(k=>localStorage.getItem(k)!==null);
+    localStorage.setItem('bfa_rs',id);if(localStorage.getItem('bfa_rs')!==id||!had)return false;CS.ready=false;CS.code='';inGame=false;runsPut({});
+    for(const k of['bfa_code','bfa_name','bfa_prof','bfa_pg','bfa_skin','bfa_dirty'])localStorage.removeItem(k);sessionStorage.setItem('bfa_rst','1');location.reload();return true}catch(e){return false}}
+const RSN=(()=>{try{const v=sessionStorage.getItem('bfa_rst')==='1';sessionStorage.removeItem('bfa_rst');return v}catch(e){return false}})(),rsId=()=>{try{return localStorage.getItem('bfa_rs')||''}catch(e){return''}};
 async function cloudInit(){let info=null;try{info=await (await fetch('/info',{cache:'no-store'})).json()}catch(e){}
-  CS.on=!!(info&&info.saves);const fromLoad=sessionStorage.getItem('bfa_cl')==='1';try{sessionStorage.removeItem('bfa_cl')}catch(e){}let needName=false;
+  CS.on=!!(info&&info.saves);if(CS.on&&info.reset&&resetLocal(info.reset))return;const fromLoad=sessionStorage.getItem('bfa_cl')==='1';try{sessionStorage.removeItem('bfa_cl')}catch(e){}let needName=false;
   if(CS.on&&CS.code){try{const j=await cloudReq('GET','/api/save/'+CS.code),loc=cloudBlob();
       if(j.name){CS.uid=j.uid;setName(j.name)}else needName=true;
       if(localStorage.getItem('bfa_dirty')==='1'||fromLoad){CS.ready=true;await cloudPush()}

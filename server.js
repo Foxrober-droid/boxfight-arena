@@ -36,8 +36,11 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, h); res.end(gz ? f.gz : f.raw);
     });
   } else if (u === '/info') {
+    // kurz auf die Datenbank warten, damit die Reset-Kennung dabei ist
+    Promise.race([resetP, new Promise(r => setTimeout(r, 6000))]).then(() => {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({ tunnel: tunnelUrl, tunnelState: CLOUD ? 'cloud' : tunnelState, lan: CLOUD ? [] : lanUrls(), port: PORT, cloud: CLOUD, url: PUBLIC_URL, saves: !!store }));
+    res.end(JSON.stringify({ tunnel: tunnelUrl, tunnelState: CLOUD ? 'cloud' : tunnelState, lan: CLOUD ? [] : lanUrls(), port: PORT, cloud: CLOUD, url: PUBLIC_URL, saves: !!store, reset: resetDone }));
+    });
   } else if (u === '/api/save' || u.startsWith('/api/save/')) {
     saveApi(req, res, u);
   } else if (u === '/api/account' || u === '/api/login' || u === '/api/rename') {
@@ -55,6 +58,23 @@ const server = http.createServer((req, res) => {
 // Datenbank: Umgebungsvariable DATABASE_URL (z. B. Neon). Zum Testen ohne Datenbank: BFA_MEMSAVE=1.
 const SAVE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', SAVE_MAX = 60000;
 let store = null;
+// Einmaliges Löschen aller Konten. Jede Kennung läuft genau einmal; vorher wandert alles in Sicherungstabellen (bfa_backup_<Kennung>_…).
+const RESET = 'r20261217';
+let resetDone = '', resetP = Promise.resolve();
+const RESET_SQL = `CREATE TABLE IF NOT EXISTS bfa_meta (k text PRIMARY KEY, v text NOT NULL, at timestamptz NOT NULL DEFAULT now());
+DO $do$ BEGIN
+  PERFORM pg_advisory_xact_lock(712171);
+  IF NOT EXISTS (SELECT 1 FROM bfa_meta WHERE k = 'reset_${RESET}') THEN
+    LOCK TABLE bfa_saves, bfa_users, bfa_friends IN EXCLUSIVE MODE;
+    CREATE TABLE bfa_backup_${RESET}_saves AS SELECT * FROM bfa_saves;
+    CREATE TABLE bfa_backup_${RESET}_users AS SELECT * FROM bfa_users;
+    CREATE TABLE bfa_backup_${RESET}_friends AS SELECT * FROM bfa_friends;
+    DELETE FROM bfa_friends;
+    DELETE FROM bfa_users;
+    DELETE FROM bfa_saves;
+    INSERT INTO bfa_meta (k, v) VALUES ('reset_${RESET}', 'ok');
+  END IF;
+END $do$`;
 if (process.env.DATABASE_URL) {
   let Pool = null; try { ({ Pool } = require('pg')); } catch (e) { log('Modul "pg" fehlt – Online-Speichern ist aus.'); }
   if (Pool) {
@@ -67,9 +87,10 @@ if (process.env.DATABASE_URL) {
       CREATE TABLE IF NOT EXISTS bfa_users (uid text PRIMARY KEY, name text NOT NULL, key text NOT NULL UNIQUE, code text NOT NULL UNIQUE, created timestamptz NOT NULL DEFAULT now());
       CREATE TABLE IF NOT EXISTS bfa_friends (a text NOT NULL, b text NOT NULL, st smallint NOT NULL DEFAULT 0, PRIMARY KEY (a, b));
       CREATE INDEX IF NOT EXISTS bfa_friends_b ON bfa_friends (b)`)
+      .then(() => pool.query(RESET_SQL).then(() => { resetDone = RESET; log('Konten-Reset ' + RESET + ' ist erledigt.'); }, e => log('Konten-Reset fehlgeschlagen, nichts gelöscht: ' + e.message)))
       .then(() => log('Datenbank bereit – Online-Speichern ist an.'))
       .catch(e => { readyP = null; log('Datenbank nicht erreichbar: ' + e.message); throw e; }));
-    ensure().catch(() => { });
+    resetP = ensure().catch(() => { });
     // Kurze Verbindungsabbrüche bis zu zweimal wiederholen (alle Abfragen sind wiederholbar).
     const transient = e => /ECONNRESET|ETIMEDOUT|EPIPE|ECONNREFUSED|EAI_AGAIN|terminat|Connection|timeout/i.test(String(e && (e.code || '') + ' ' + e.message));
     const q = async (sql, args) => {
@@ -97,6 +118,7 @@ if (process.env.DATABASE_URL) {
   }
 } else if (process.env.BFA_MEMSAVE) {
   const mem = new Map(), us = new Map(), fr = new Map();
+  resetDone = process.env.BFA_NORESET ? '' : RESET;
   store = {
     async userBy(col, v) { for (const u of us.values()) if (u[col] === v) return { ...u }; return null; },
     async userAdd(u) { for (const x of us.values()) if (x.key === u.key || x.code === u.code) return false; us.set(u.uid, { ...u }); return true; },
@@ -142,6 +164,8 @@ function accountApi(req, res, u) {
       if (!name || key.length < 2) return json(res, 400, { err: NAME_ERR });
       if (u !== '/api/login' && RESERVED.has(key)) return json(res, 409, { err: 'Diesen Namen kannst du nicht nehmen.' });
       if (u === '/api/account') {
+        // Seite noch von vor dem Reset offen: sonst käme der alte Fortschritt zurück
+        if (resetDone && b.rs !== resetDone) return json(res, 409, { err: 'Alle Konten wurden zurückgesetzt. Bitte lade die Seite einmal neu.' });
         const d = b.data && typeof b.data === 'object' ? JSON.stringify(b.data) : null;
         if (!d || d.length > SAVE_MAX) return json(res, 400, { err: 'Ungültiger Spielstand.' });
         const m = made.get(ip) || { t: Date.now(), n: 0 }; if (m.n >= 15) return json(res, 429, { err: 'Zu viele neue Konten – versuch es später nochmal.' });
