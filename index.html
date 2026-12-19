@@ -674,6 +674,7 @@ html.turbo .hov.pg{background:rgba(12,14,18,.74)!important}
 #slots .sl{font-size:9.4px;letter-spacing:-.1px;padding:2px 0}
 @media(max-width:1150px){#slots .sl{font-size:7.6px}}
 
+#ovLocker.ing .skc:not(.on):not(.lk){opacity:.55}#skrand:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
@@ -717,7 +718,7 @@ html.turbo .hov.pg{background:rgba(12,14,18,.74)!important}
   <div id="hplay"><i id="fwb" hidden>1. Sieg heute: +100 Münzen</i><button id="mbtn" data-ov="ovMode" title="Spielmodus wählen"><i id="mbi">🪂</i><span class="mbt"><small>Spielmodus</small><b id="mbn">Battle Royale</b><em id="mbs">Ranked</em></span><span class="mbx">›</span></button><div class="btns"><button class="big" id="play">Spielen</button><button class="ghost" id="newm" hidden></button></div></div>
   
   <div id="pmn"><div class="pmc" id="pmmain"><small id="pmk">Pause</small><h2 id="pmt"></h2><div id="pmr"></div>
-    <button class="big" id="pmgo">Weiter</button><button class="pmb" data-ov="ovSet">⚙ Einstellungen</button><button class="pmb" data-ov="ovLocker">👕 Charakter wechseln</button><button class="pmb lv" id="pmlv"><b></b><small></small></button></div>
+    <button class="big" id="pmgo">Weiter</button><button class="pmb" data-ov="ovSet">⚙ Einstellungen</button><button class="pmb" data-ov="ovLocker">👕 Ausrüstung</button><button class="pmb lv" id="pmlv"><b></b><small></small></button></div>
     <div class="pmc" id="pmask" hidden><h2>Match verlassen?</h2><div id="pmq"></div><button class="big" id="pmno">Weiterspielen</button><button class="pmb lv" id="pmyes">Verlassen</button></div></div>
   <div class="hov md" id="ovMode"><div class="ovp"><button class="ovx">✕</button><h2>Spielmodus</h2>
     <div class="row blk" id="rowmode"><div class="mcards" id="gmode"><button data-m="br"><i>🪂</i><b>Battle Royale</b><small>Solo · 20 Spieler</small></button><button data-m="duo"><i>👥</i><b>BR Duo</b><small>10 Zweierteams</small></button><button data-m="1v1"><i>🥊</i><b>Boxfight 1v1</b><small>Best of 5 · bis 3 Runden</small></button><button data-m="2v2"><i>⚔️</i><b>Boxfight 2v2</b><small>Team gegen Team</small></button><button data-m="zw"><i>🌀</i><b>Zonenkrieg</b><small>Solo · 12 Spieler</small></button><button data-m="zwd"><i>🌪️</i><b>Zonenkrieg Duo</b><small>6 Zweierteams</small></button><button data-m="wr" class="wide"><i>🔫</i><b>Waffenrennen</b><small>Solo · 8 Spieler · 12 Waffen</small><em class="new">NEU</em></button></div></div>
@@ -2680,7 +2681,7 @@ function startBR(){if(edit.piece)endEdit();clearBuilds(true);buildWorld(false);c
       p=p||{x:storm.cx,z:storm.cz};pts.push(p);const a0=Math.random()*6.283,ox=Math.cos(a0)*14,oz=Math.sin(a0)*14;resetEnt(e,p.x+ox,p.z+oz,Math.atan2(ox,oz),gY(p.x,p.z)+30+Math.random()*8);e.glide=true;if(e!==player&&!e.net){e.ai=newAI();rollSkill(e);e.ai.land=p}})}
   if(wr)for(const e of ents){e.wl=0;e.rsp=0;wrGive(e)}
   mode='combat';state='play';if(wr)flashMsg('Waffenrennen!','Jede Eliminierung bringt die nächste Waffe',2.8);else if(zw)flashMsg(D2?'Zonenkrieg Duo!':'Zonenkrieg!',D2?'Gleitet zusammen in die Zone – sie wandert gleich los!':'Gleite in die Zone – sie wandert gleich los!',2.8);else flashMsg('Absprung!','Gleite mit WASD zu deinem Landeplatz',2.8)}
-function newMatch(){if(LD.on)ldClose(true);if(wr&&net.on){wr=false;toast('Waffenrennen geht nur allein – ihr spielt Zonenkrieg');paintMode()}msReset();wfxReset();score.p=score.b=0;round=1;$('res').textContent='';$('gain').innerHTML='';document.querySelectorAll('.hov.on').forEach(o=>o.classList.remove('on'));inGame=true;setRoster();lastHit=null;feedClear();brPlace=0;spec=null;
+function newMatch(){fsW=true;if(LD.on)ldClose(true);if(wr&&net.on){wr=false;toast('Waffenrennen geht nur allein – ihr spielt Zonenkrieg');paintMode()}msReset();wfxReset();score.p=score.b=0;round=1;$('res').textContent='';$('gain').innerHTML='';document.querySelectorAll('.hov.on').forEach(o=>o.classList.remove('on'));inGame=true;setRoster();lastHit=null;feedClear();brPlace=0;spec=null;
   let sev=null;if(net.host){net.ev=[];net.hp.clear();net.byN.clear();for(const e of ents)net.byN.set(e.nid,e);net.inMatch=true;
     sev={e:'start',gm,du:duo?1:0,zw:zw?1:0,rk:ranked?1:0,diff,ro:ents.map(e=>({n:e.nid,nm:e===player?net.name:e.name,lk:e===player?skinStr(SKIN):e.lookI,pk:e===player?PG.eqP||'':e.pk||'',t:e.team,rk:e===player?myTr():e.trA||0})),sp:{}};net.ev.push(sev)}
   if(gm==='1v1'){if(edit.piece)endEdit();clearBuilds(true);buildWorld(true);clearLoot();resetRound()}else startBR();
@@ -2769,10 +2770,12 @@ const scoped=()=>{if(!mouse.r||mode!=='combat'||!player.alive)return false;const
    Im normalen Fenster behält der Browser Strg+W für sich, im Vollbild bekommt es die Seite und kann es abfangen.
    Deshalb läuft das Match im Vollbild; sonst fragt der Browser vor dem Schließen nach. */
 var bye=false;function byeNow(){bye=true;location.reload()}
-let fsOn=true,fsT=-9e9;try{fsOn=localStorage.getItem('bfa_fs')!=='0'}catch(e){}
-function fsKeys(){try{if(document.fullscreenElement&&active()&&navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['Escape','KeyW','KeyT','KeyN','F4']).catch(()=>{})}catch(e){}}
-function fsGo(){if(!fsOn||!document.fullscreenEnabled)return;if(document.fullscreenElement){fsKeys();return}fsT=performance.now();try{const r=document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{fsT=-9e9})}catch(e){fsT=-9e9}}
-document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){fsKeys();if(active()&&!invOpen&&!document.pointerLockElement)lock()}});
+/* Vollbild wird nur einmal je Match angefordert und die Tasten bleiben gesperrt, solange es läuft.
+   Jede neue Anforderung blendet sonst den Vollbild-Hinweis des Browsers wieder ein. */
+let fsOn=true,fsT=-9e9,fsKL=false;var fsW=true;try{fsOn=localStorage.getItem('bfa_fs')!=='0'}catch(e){}
+function fsKeys(){try{if(document.fullscreenElement&&!fsKL&&navigator.keyboard&&navigator.keyboard.lock){fsKL=true;navigator.keyboard.lock(['Escape','KeyW','KeyT','KeyN','F4']).catch(()=>{fsKL=false})}}catch(e){}}
+function fsGo(){const w=fsW;fsW=false;if(!w||!fsOn||!document.fullscreenEnabled||document.fullscreenElement)return;fsT=performance.now();try{const r=document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{fsT=-9e9})}catch(e){fsT=-9e9}}
+document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){fsKeys();if(active()&&!invOpen&&!document.pointerLockElement)lock()}else fsKL=false});
 addEventListener('keydown',e=>{const c=e.code,k=norm(e),m=(e.ctrlKey||e.metaKey)&&!e.getModifierState('AltGraph'),t=e.target;
   if(m&&(k==='KeyW'||c==='F4')){e.preventDefault();return}
   if(!active()||rebinding||t&&t.matches&&t.matches('input,textarea'))return;
@@ -2786,7 +2789,7 @@ function lock(){try{let r;try{r=R.domElement.requestPointerLock({unadjustedMovem
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement){hadLock=true;mSkip=2}else if(hadLock&&active()&&!invOpen){
   // Der Wechsel ins Vollbild kann die Maus kurz freigeben
   if(performance.now()-fsT<1500){setTimeout(()=>{if(active()&&!document.pointerLockElement)lock()},150);setTimeout(()=>{if(active()&&!invOpen&&!document.pointerLockElement)pause()},1600)}else pause()}});
-function pause(){setTimeout(()=>{try{if(!active()&&navigator.keyboard&&navigator.keyboard.unlock)navigator.keyboard.unlock()}catch(e){}},500);if(invOpen){invOpen=false;$('inv').hidden=true}paused=true;held.clear();mouse.l=mouse.r=false;$('menu').hidden=false;$('menu').classList.toggle('ig',inGame);if(inGame)paintPause();$('play').textContent='Weiter';$('play').disabled=false;$('newm').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
+function pause(){if(invOpen){invOpen=false;$('inv').hidden=true}paused=true;held.clear();mouse.l=mouse.r=false;$('menu').hidden=false;$('menu').classList.toggle('ig',inGame);if(inGame)paintPause();$('play').textContent='Weiter';$('play').disabled=false;$('newm').hidden=true;if(document.pointerLockElement)document.exitPointerLock()}
 function resume(){initAudio();if(AC&&AC.state==='suspended')AC.resume();if(!inGame){if(net.client)return;newMatch()}paused=false;$('menu').hidden=true;$('hud').hidden=false;lock();fsGo()}
 $('play').onclick=resume;$('pmgo').onclick=$('pmno').onclick=resume;
 /* Match verlassen: entschieden = normales Ergebnis, schon raus = dieser Platz, sonst der Platz, den man gerade hätte */
@@ -2896,7 +2899,9 @@ for(const ev of['pointerup','pointercancel'])$('skprev').addEventListener(ev,()=
 function skCaps(){try{const L=skinLook(SKIN),cp=MDL&&MDL.caps?MDL.caps(L.vi,L.sex):null,KS=['jacket','pants','skin','hair','shoes'];let n=0;document.querySelectorAll('#skinbox .sw').forEach(el=>{const ok=!cp||cp.has(KS[+el.dataset.k]);el.parentNode.style.display=ok?'':'none';if(ok)n++});$('sknocol').hidden=n>0;$('skrand').hidden=!n}catch(e){}}
 function skPaint(){skCaps();document.querySelectorAll('#skinbox .seg.sk button').forEach(b=>b.classList.toggle('on',+b.dataset.v===SKIN.v));
   document.querySelectorAll('#skinbox .sw').forEach(el=>{const k=+el.dataset.k;el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.c===SKIN.c[k]));el.querySelector('input').value=hex6(SKIN.c[k])})}
-let thC=null,thTo=0;function skinSave(){setTimeout(cloudDirty,0);{const cs=SKIN.c.join();if(thC!==null&&thC!==cs){for(const k in TH)delete TH[k];clearTimeout(thTo);const go=()=>{if(thBusy){thTo=setTimeout(go,300);return}genThumbs()};thTo=setTimeout(go,450)}thC=cs}try{localStorage.setItem('bfa_skin',skinStr(SKIN))}catch(e){}Object.assign(PLOOK,skinLook(SKIN));setLook(player,-1);skPrevBuild();skPaint();genPfp();
+/* Während der Partie steht der Charakter fest */
+const chLock=()=>{if(!inGame)return false;toast('Den Charakter kannst du erst nach der Partie wechseln');return true};
+let thC=null,thTo=0;function skinSave(){if(inGame&&player._ac!=null&&SKIN.v!==player._ac){SKIN.v=player._ac;chLock()}setTimeout(cloudDirty,0);{const cs=SKIN.c.join();if(thC!==null&&thC!==cs){for(const k in TH)delete TH[k];clearTimeout(thTo);const go=()=>{if(thBusy){thTo=setTimeout(go,300);return}genThumbs()};thTo=setTimeout(go,450)}thC=cs}try{localStorage.setItem('bfa_skin',skinStr(SKIN))}catch(e){}Object.assign(PLOOK,skinLook(SKIN));setLook(player,-1);skPrevBuild();skPaint();genPfp();
   if(net.on&&net.client)netSend({a:'sk',s:skinStr(SKIN)})}
 SKV.forEach((n,i)=>{if(i>=4&&i<8&&!(MDL&&MDL.women)||i>=8&&!(MDL&&MDL.men2))return;const b=document.createElement('button');b.textContent=n;b.dataset.v=i;(i<4?$('skvm'):i<8?$('skvf'):$('skvn')).appendChild(b)});
 if(!(MDL&&MDL.men2))$('sknrow').style.display='none';
@@ -3103,7 +3108,7 @@ function paintRhead(){const best=PROF.best,nx=roadNx(best),got=ROAD.filter(r=>rg
 const GRP=['Von Anfang an','Trophäenpfad','Lootdrop & Shop'],GRS=['','erspielst du dir mit Trophäen','ziehst du aus Lootdrops oder kaufst sie im Shop'],grpHead=(g,a,b)=>'<h4 class="skh g'+g+'">'+GRP[g]+' <i>'+a+' / '+b+'</i><small>'+GRS[g]+'</small></h4>',rcS=id=>LOOT[id]==null?'':' style="--rc:'+LR[LOOT[id]][1]+'"',rcN=id=>LOOT[id]==null?'':'<u>'+LR[LOOT[id]][0]+'</u>';
 const hskinT=()=>{$('hskin').innerHTML=SKV[SKIN.v]+'<small>'+CHR[SKIN.v].a+'</small>'};
 /* Charakter-Karte im Menü: Fähigkeit, Werte, Aufwertung */
-const CI={v:null},chShow=()=>CI.v!=null&&!skinOpen(CI.v)?CI.v:SKIN.v,abSec=(v,l)=>nf1(abCd(v,l))+' s';
+const CI={v:null},chShow=()=>CI.v!=null&&(inGame||!skinOpen(CI.v))?CI.v:SKIN.v,abSec=(v,l)=>nf1(abCd(v,l))+' s';
 function chInfo(){const v=chShow(),C=CHR[v],l=chLv(v),own=skinOpen(v),max=l>=5,co=max?0:UPC[C.r][l-1],el=$('chinfo'),nx=Math.min(5,l+1);el.style.setProperty('--c',C.k);el.style.setProperty('--rc',LR[C.r][1]);
   el.innerHTML='<div class="cih"><div class="cii">'+ABI[v]+'</div><div><b>'+C.n+'</b><span>'+C.a+'</span></div><em>'+LR[C.r][0]+'</em></div><p>'+C.d(abPw(l))+'.</p><div class="cil">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=l?'on':i===l+1&&own?'nx':'')+'"></i>').join('')+'<b>Stufe '+l+'</b></div>'+
     '<div class="cit"><span>Abklingzeit</span><span>'+abSec(v,l)+(max||!own?'':' → <u>'+abSec(v,nx)+'</u>')+'</span></div>'+
@@ -3111,9 +3116,9 @@ function chInfo(){const v=chShow(),C=CHR[v],l=chLv(v),own=skinOpen(v),max=l>=5,c
       :'<div class="clk">🔒 '+(skinReq(v).loot?'Gibt es aus Lootdrops und ab und zu im Shop':'Auf dem Trophäenpfad bei '+reqTxt(v))+'</div>')+
     '<div class="note">Einsetzen mit <b>'+kl(binds.abil)+'</b>. Treffer laden die Fähigkeit schneller auf, Eliminierungen besonders viel.</div>';
   if($('chup'))$('chup').onclick=()=>{if(PG.coins<co||chLv(v)!==l||!skinOpen(v))return;PG.coins-=co;PG.ch=Object.assign({},PG.ch,{[v]:l+1});savePG();sfx('abup');paintProg();paintLocker();el.classList.remove('up');void el.offsetWidth;el.classList.add('up');toast(C.n+' ist jetzt Stufe '+(l+1))}}
-function paintLocker(){chInfo();const G=[[],[],[]];SKV.forEach((_,i)=>{if(!skAvail(i))return;const q=skinReq(i);G[!q?0:q.loot?2:1].push(i)});G[1].sort((a,b)=>skinReq(a).t-skinReq(b).t);G[2].sort((a,b)=>LOOT['s:'+a]-LOOT['s:'+b]);
+function paintLocker(){chInfo();$('ovLocker').classList.toggle('ing',inGame);$('skrand').disabled=inGame;if($('ovLocker').dataset.l==='s'||!$('ovLocker').dataset.l)$('lkmsg').textContent=inGame?'🔒 Dein Charakter steht für diese Partie fest. Wechseln kannst du ihn danach.':'';const G=[[],[],[]];SKV.forEach((_,i)=>{if(!skAvail(i))return;const q=skinReq(i);G[!q?0:q.loot?2:1].push(i)});G[1].sort((a,b)=>skinReq(a).t-skinReq(b).t);G[2].sort((a,b)=>LOOT['s:'+a]-LOOT['s:'+b]);
   $('skgrid').innerHTML=G.map((l,g)=>l.length?grpHead(g,l.filter(skinOpen).length,l.length)+l.map(i=>'<button class="skc'+(i===SKIN.v?' on':'')+(skinOpen(i)?'':' lk')+(i===chShow()&&i!==SKIN.v?' sel':'')+(g===2?' lt':'')+'" style="--rc:'+LR[CHR[i].r][1]+';--c:'+CHR[i].k+'" data-v="'+i+'">'+thImg(i)+'<div class="cab">'+ABI[i]+'</div><b>'+SKV[i]+'</b><small>'+CHR[i].a+'</small><span class="cr">'+LR[CHR[i].r][0]+'</span><span class="chl">'+[1,2,3,4,5].map(n=>'<i'+(n<=chLv(i)?' class="on"':'')+'></i>').join('')+'</span>'+(skinOpen(i)?'':'<em>🔒 '+reqTxt(i)+'</em>')+'</button>').join(''):'').join('')}
-$('skgrid').onclick=e=>{const b=e.target.closest('.skc');if(!b)return;const v=+b.dataset.v;CI.v=v;if(!skinOpen(v)){paintLocker();const c=$('skgrid').querySelector('[data-v="'+v+'"]');if(c)c.classList.add('shake');return}$('lkmsg').textContent='';SKIN.v=v;skinSave()};
+$('skgrid').onclick=e=>{const b=e.target.closest('.skc');if(!b)return;const v=+b.dataset.v;CI.v=v;if(!skinOpen(v)){paintLocker();const c=$('skgrid').querySelector('[data-v="'+v+'"]');if(c)c.classList.add('shake');return}if(v===SKIN.v){paintLocker();return}if(chLock()){paintLocker();return}SKIN.v=v;skinSave()};
 function paintProf(){const nx0=roadNx(PROF.best);$('lvb').innerHTML=pfpHTML();for(const K of['BR','BF','ZW'])$('rk'+K.toLowerCase()).innerHTML=rankTr(K,PROF['tr'+K],34);$('xpf').style.width=roadFr(PROF.best)+'%';$('xpt').innerHTML=nx0?TRS+PROF.best+' / '+nx0[0]+' · '+rName(nx0[1]):'Trophäenpfad abgeschlossen';
   $('trnbr').textContent=PROF.trBR;$('trnbf').textContent=PROF.trBF;$('trnzw').textContent=PROF.trZW;$('lgzw').textContent=rankOf(PROF.trZW).ti;$('lgbr').textContent=rankOf(PROF.trBR).ti;$('lgbf').textContent=rankOf(PROF.trBF).ti;try{paintDiff()}catch(e){}$('prank').innerHTML=rkLine(myTr());$('ptitle').textContent=ownTitle();$('pname').textContent=pnm();try{const nc=PG.eqN;$('pname').style.cssText=nc==='rgb'?'background:'+swatch(nc)+';-webkit-background-clip:text;background-clip:text;color:transparent':nc?'color:'+nc:''}catch(e){}hskinT();
   const nx=roadNx(PROF.best);if($('rnext'))$('rnext').innerHTML=(nx?'Noch '+(nx[0]-PROF.best)+' Trophäen bis '+rName(nx[1]):'Alle Belohnungen freigeschaltet!')+'<span class="mbar"><i style="width:'+roadFr(PROF.best)+'%"></i></span>';
@@ -3157,7 +3162,7 @@ document.querySelectorAll('[data-ov]').forEach(b=>b.onclick=e=>{e.stopPropagatio
 $('mok').onclick=()=>$('ovMode').classList.remove('on');
 document.querySelectorAll('.hov').forEach(o=>{o.addEventListener('click',e=>{if(!['ovUp','ovEnd','ovDay'].includes(o.id)&&(e.target===o||e.target.classList.contains('ovx')))o.classList.remove('on')})});
 // Level-Up und neue Belohnungen nacheinander zeigen
-const equip=id=>{const k=id[0],v=id.slice(2);if(k==='s'){if(!skAvail(+v))return;SKIN.v=+v;skinSave();return}if(k==='t')PG.eqT=v;if(k==='g')PG.eqG=v;if(k==='n')PG.eqN=v;if(k==='p'){PG.eqP=v;if(net.on&&net.client)netSend({a:'pk',p:v})}savePG();paintProf()};
+const equip=id=>{const k=id[0],v=id.slice(2);if(k==='s'){if(!skAvail(+v)||chLock())return false;SKIN.v=+v;skinSave();return}if(k==='t')PG.eqT=v;if(k==='g')PG.eqG=v;if(k==='n')PG.eqN=v;if(k==='p'){PG.eqP=v;if(net.on&&net.client)netSend({a:'pk',p:v})}savePG();paintProf()};
 const UPQ=[];function nextUp(){if(endOpen)return;const q=UPQ.shift(),box=$('upbox');if(!q){$('ovUp').classList.remove('on');setTimeout(showDaily,300);return}$('ovUp').classList.add('on');genThumbs();genDrops();
   const r=q.r,id=r[1],k=id[0],v=id.slice(2);let sk=k==='s'?+v:null;if(sk!=null&&!skAvail(sk))sk=null;
   let h='<div class="upk">TROPHÄENPFAD</div><div class="upt">'+TRS.replace('class="tri"','class="tri" style="width:40px;height:40px;vertical-align:-6px"')+' '+r[0]+'</div>';
@@ -3332,7 +3337,7 @@ function ldWin(){const w=LD.w,id=w.id,r=w.r,c=LR[r][1],isC=id[0]==='c';ldPh('win
     $('ldwi').innerHTML='<div class="ldbig">'+(isC?'<div class="csw"></div>':ldIc(id))+'</div><u>'+LR[r][0]+'</u><h3>'+(isC?'+<span id="ldnum">0</span> Münzen':cosName(id).replace(/„|“/g,'').replace(/^(Charakter|Spitzhacke|Gleiter|Namensfarbe|Titel) /,''))+'</h3><small>'+(isC?'Du hast jetzt '+num(PG.coins)+' Münzen':rKind(id)+' freigeschaltet')+'</small><div class="upb">'+(isC?'':'<button class="ghost" id="ldeq">'+(id[0]==='t'?'Verwenden':'Ausrüsten')+'</button>')+'<button class="ghost" id="ldag"'+(m||PG.coins>=p?'':' disabled')+'>'+(m?'Nächsten öffnen ('+(n+(fr?1:0))+')':'Noch einen <span class="cn">'+num(p)+'</span>')+'</button><button class="big" id="ldok">Fertig</button></div>';
     $('ldwi').classList.remove('in');void $('ldwi').offsetWidth;$('ldwi').classList.add('in');
     if(isC){const T0=performance.now(),go=()=>{const e=$('ldnum');if(!e||LD.w!==w)return;const k=Math.min(1,(performance.now()-T0)/900);e.textContent=num(v*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(go)};go();coinFx()}
-    paintProg();$('ldok').onclick=ldClose;$('ldag').onclick=()=>ldOpen(t);if($('ldeq'))$('ldeq').onclick=()=>{equip(id);sfx('pickup');$('ldeq').disabled=true;$('ldeq').textContent='Ausgerüstet ✓'}},ldCalm()?60:520)}
+    paintProg();$('ldok').onclick=ldClose;$('ldag').onclick=()=>ldOpen(t);if($('ldeq'))$('ldeq').onclick=()=>{if(equip(id)===false)return;sfx('pickup');$('ldeq').disabled=true;$('ldeq').textContent='Ausgerüstet ✓'}},ldCalm()?60:520)}
 $('ovDrop').addEventListener('pointerdown',e=>{if(!e.button&&!e.target.closest('button'))ldTap()});
 addEventListener('keydown',e=>{if(!LD.on)return;if(!['Escape','Enter','Space'].includes(e.code))return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(LD.ph==='win'){if($('ldok'))ldClose()}else ldTap()},true);
 // Spind: Titel, Gleiter, Namensfarbe
@@ -3343,7 +3348,7 @@ function paintCos(){const tt=[...new Set([...ROAD.filter(r=>r[1][0]==='t'&&rgHas
   const card=(k,v,nm)=>{const id=k+':'+v,own=!v||owns(id),on=((k==='g'?PG.eqG:PG.eqP)||'')===v,r=ROAD.find(x=>x[1]===id);return'<button class="skc cgc'+(on?' on':'')+(own?'':' lk')+(LOOT[id]!=null?' lt':'')+'"'+rcS(id)+' data-k="'+k+'" data-v="'+v+'">'+cImg(id)+'<b>'+nm+'</b><small>'+(on?'Ausgerüstet':own?'Besitzt du':'Noch gesperrt')+rcN(id)+'</small>'+(own?'':'<em>🔒 '+(r?TRS+' '+r[0]:'Lootdrop')+'</em>')+'</button>'},grp=(a,k,std)=>{const T=x=>(ROAD.find(r=>r[1]===k+':'+x)||[0])[0],pa=a.filter(x=>LOOT[k+':'+x]==null).sort((x,y)=>T(x)-T(y)),lo=a.filter(x=>LOOT[k+':'+x]!=null).sort((x,y)=>LOOT[k+':'+x]-LOOT[k+':'+y]),N=k==='g'?GLD:PKS,c=l=>l.filter(x=>owns(k+':'+x)).length;return grpHead(0,1,1)+std+grpHead(1,c(pa),pa.length)+pa.map(x=>card(k,x,N[x])).join('')+grpHead(2,c(lo),lo.length)+lo.map(x=>card(k,x,N[x])).join('')};
   $('glgrid').innerHTML=grp(Object.keys(GLD),'g',card('g','','Wie Oberteil'));$('pkgrid').innerHTML=grp(PKK.slice(),'p',card('p','','Standard'));
   const L=$('ovLocker');L.dataset.l=L.dataset.l||'s';[...$('lkseg').children].forEach(b=>b.classList.toggle('on',b.dataset.l===L.dataset.l));genCos()}
-$('lkseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('ovLocker').dataset.l=b.dataset.l;$('lkmsg').textContent='';paintCos()};
+$('lkseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('ovLocker').dataset.l=b.dataset.l;$('lkmsg').textContent='';paintCos();paintLocker()};
 for(const id of['glgrid','pkgrid'])$(id).onclick=e=>{const b=e.target.closest('.cgc');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
   if(v&&!owns(k+':'+v)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');const r=ROAD.find(x=>x[1]===k+':'+v);$('lkmsg').innerHTML='Noch gesperrt: '+(r?'auf dem Trophäenpfad bei '+TRS+' '+r[0]:'gibt es aus Lootdrops und ab und zu im Shop');return}
   $('lkmsg').textContent='';if(k==='g')PG.eqG=v;else{PG.eqP=v;if(net.on&&net.client)netSend({a:'pk',p:v})}sfx('pickup',.5);savePG();paintCos();paintProf()};
@@ -3400,7 +3405,7 @@ function award(o){runClr();const c=trCalc(o),rk=c.rk,bf=!o.br,K=c.K,tr=c.tr;
   setTimeout(()=>{paintProg();showEnd({rup,won,head,sub,lines,qs,nr:nNew,f0:nNew?0:f0,f1:roadFr(PROF.best),nt:(()=>{const nx=roadNx(PROF.best);return nx?'Noch '+(nx[0]-PROF.best)+' Trophäen bis '+rName(nx[1]):'Alle Belohnungen freigeschaltet'})()})},700)}
 {const _ss=skinSave;skinSave=function(){_ss();paintLocker();hskinT()}}
 if(!skinOpen(SKIN.v)||!skAvail(SKIN.v)){SKIN.v=0;try{localStorage.setItem('bfa_skin',skinStr(SKIN))}catch(e){}Object.assign(PLOOK,skinLook(SKIN));setLook(player,-1);skPrevBuild()}
-$('skrand').onclick=()=>{const ok=SKV.map((_,i)=>i).filter(i=>skAvail(i)&&skinOpen(i));SKIN.v=ok[Math.floor(Math.random()*ok.length)];SKIN.c=SKP.map(p=>p[Math.floor(Math.random()*p.length)]);skinSave()};
+$('skrand').onclick=()=>{if(chLock())return;const ok=SKV.map((_,i)=>i).filter(i=>skAvail(i)&&skinOpen(i));SKIN.v=ok[Math.floor(Math.random()*ok.length)];SKIN.c=SKP.map(p=>p[Math.floor(Math.random()*p.length)]);skinSave()};
 $('mpname').addEventListener('input',()=>{$('pname').textContent=pnm()});
 if(!modeOpen(mk_())){gm='br';zw=wr=duo=false;try{localStorage.setItem('bfa_mode','br')}catch(e){}paintDiff()}
 paintProf();paintProg();genPfp();paintMode();setTimeout(showDaily,1600);paintCloud();cloudInit();{const ht=()=>document.documentElement.style.setProperty('--ht',($('htop').getBoundingClientRect().bottom+8)+'px');ht();addEventListener('resize',ht);if(window.ResizeObserver)new ResizeObserver(ht).observe($('htop'))}setInterval(()=>{const k=dayKey();if(PG.day!==k){pgDay();paintProg()}},60000);if(MDL)setTimeout(genThumbs,1500);
@@ -4024,7 +4029,7 @@ function netStartLocal(v){if(LD.on)ldClose(true);msReset();wfxReset();net.rk=!!v
     if(e===player){resetEnt(player,s?s[0]:0,s?s[2]:0,s?s[3]:0,s?s[1]:0);player.glide=gm==='br'}
     else{e.alive=true;e.active=true;e.hp=100;e.sh=gm==='br'&&!zw?0:100;e.prot=0;e.glide=gm==='br';e.inv=[null,null,null,null,null];e.si=-1;
       if(s){e.pos.set(s[0],s[1],s[2]);e.np.copy(e.pos);e.yaw=e.nyaw=s[3]}}}
-  mode='combat';state=gm==='br'?'play':'count';stateT=3;inGame=true;net.inMatch=true;$('msg').textContent='';$('res').textContent='';
+  mode='combat';state=gm==='br'?'play':'count';stateT=3;inGame=true;fsW=true;net.inMatch=true;$('msg').textContent='';$('res').textContent='';
   if(gm==='br')flashMsg('Absprung!','Gleite mit WASD zu deinem Landeplatz',2.8);
   if(paused){$('play').disabled=false;$('play').textContent='Ins Match!';$('newm').hidden=true;mpInfo('Das Match hat begonnen. Klick auf „Ins Match!“.')}}
 function netEvent(v){switch(v.e){
